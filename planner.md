@@ -15,14 +15,14 @@ solo su `Dn`. Un cambio de plan se actualiza aquí, no en `memoria.md`.
 ## 2. Resumen en números
 | Fase | Tareas | Ses. | Ventana referencial |
 |---|---|---|---|
-| 1 — Núcleo del pipeline | 7 | 7 | 2026-11-09 → 2026-12-21 |
-| 2 — Gatekeeper y auto-merge | 6 | 6 | 2026-12-28 → 2027-02-01 |
+| 1 — Núcleo del pipeline | 15 | 15 | 2026-11-09 → 2026-12-21 |
+| 2 — Gatekeeper y auto-merge | 7 | 7 | 2026-12-28 → 2027-02-01 |
 | 3 — Carril ML | 4 | 4 | 2027-02-08 → 2027-03-01 |
 | 4 — Carril investigación | 5 | 5 | 2027-03-08 → 2027-04-05 |
 | 5 — Carril multimedia (retirada, `D21`) | — | — | fuera del proyecto |
 | 6 — Codex (postergada, `D6`) | 2 | 2 | cuando haya clave de OpenAI |
 | 7 — Ingesta asíncrona (postergada, `D7`) | 5 | 5 | sin fecha |
-| **Total fases 1-4** | **22** | **22** | **cierre est. 2027-04-05** |
+| **Total fases 1-4** | **31** | **31** | **tareas ✅ al 2026-11-29** |
 
 ### Convención
 `TX.Y` = tarea; `S-NN` = sesión. ⬜ pendiente · 🟡 en curso · ✅ hecha ·
@@ -41,7 +41,7 @@ solo su `Dn`. Un cambio de plan se actualiza aquí, no en `memoria.md`.
 |---|---|---|---|
 | T0.1 | Analizar la propuesta e instalar el harness | ✅ | `D1`-`D7` |
 
-### Fase 1 — Núcleo del pipeline 🟡 ACTIVA
+### Fase 1 — Núcleo del pipeline ✅ (con salvedades, S-11)
 Dueño: `skills/ia-factory/SKILL.md`. Criterio de salida (`manager.md`).
 
 | ID | Tarea | Dep. | Ses. | Leer | Tocar | Criterio de salida |
@@ -66,7 +66,7 @@ Dueño: `skills/ia-factory/SKILL.md`. Criterio de salida (`manager.md`).
 mismos permisos/herramientas que la sesión principal; si bloquea, el
 orquestador sigue siendo la sesión principal y `T1.6` se redefine.
 
-### Fase 2 — Gatekeeper determinista y auto-merge ⬜
+### Fase 2 — Gatekeeper determinista y auto-merge 🟡 (tareas ✅; criterio de salida incompleto, S-41)
 | ID | Tarea | Dep. | Ses. | Criterio de salida |
 |---|---|---|---|---|
 | ✅ T2.1 | Formato de dictamen (JSON) + auto-merge como opt-in por proyecto + si hay log de despliegues (`D8`) | T1.15 | 1 | `Dn`; esquema en `memoria.md §4` |
@@ -77,7 +77,7 @@ orquestador sigue siendo la sesión principal y `T1.6` se redefine.
 | ✅ T2.6 | Merge automático o PR según radio; prueba E2E | T2.5 | 1 | Bajo riesgo → merge; núcleo → PR |
 | 🔒 ✅ T2.7 | Medir revisores Gemini con defectos sembrados (`D12`): misma tarea con 4-5 bugs conocidos, un modelo por corrida (Argon y 3.8 Flash por `agy`, `D13`) y una corrida solo Claude | T1.7 | 1 | Tabla de detectados / falsos positivos por modelo → `Dn` del modelo de la Fase 2; bloquea `T2.6`. Cierre en `docs/superpowers/spikes/T2.7/ticket-argon.md` (umbral fijado en S-36) |
 
-### Fase 3 — Carril ML ⬜
+### Fase 3 — Carril ML ✅ (con salvedades, S-30)
 **Riesgo (S-03):** los roles de cada carril se instalan en
 `scripts/revision/roles/` y `gemini.mjs` tiene `ROLES` fijo; con dos carriles
 en un mismo proyecto los nombres chocarían. Resuelto en `T3.2`: roles ML en `roles/ml/`, `gemini.mjs` los busca por carril (`rutaRol`).
@@ -112,6 +112,8 @@ Se detalla al activarse: webhooks (Sentry, GitHub issues), cola, motor `.rsc/`,
 hosting. 5 sesiones estimadas.
 
 ## 5. Cronograma referencial
+Las tareas de las fases 1-4 ya están ✅ (S-41); estas ventanas quedan como el plan original.
+
 | Semanas | Ventana | Fase | Hito |
 |---|---|---|---|
 | 1-7 | 2026-11-09 → 2026-12-21 | 1 | 🏁 pipeline local completo |
@@ -169,6 +171,7 @@ repos privados; (3) los carriles 3-5 dependen de tener proyectos de prueba
 | S-39 | 2026-11-23 | T2.7 | ✅ | Segunda tarea sintética (`fixture2/`, `claves2.json`, `medir.mjs --tarea 2`); `puntuar.mjs` con rescate por palabras clave (+4 tests); Hydrogen añadido a `medir.mjs`. Argon Seguridad y Hydrogen Lógica cumplen el umbral en las 2 tareas (3 corridas c/u, 0-1 FP). `D20` actualizada: Argon Seguridad + Hydrogen Lógica, `automerge` apagado | **Dueño: ¿cablear un modelo por rol en el producto (hoy un solo `AGY_MODEL`)?** Luego `T2.6` |
 | S-37 | 2026-11-23 | — | ✅ | Carril multimedia retirado a pedido del dueño (`D21`): sale la Fase 5 (`T5.1`-`T5.5`), el cronograma cierra en las fases 1-4 (22 tareas, est. 2027-04-05) y se quitan las menciones en `manager.md`, `memoria.md`, `SKILL.md` y la spec de evidencia. La propuesta original no se toca. No había código multimedia que borrar | **Fase 6 (`T6.1`, con clave de OpenAI) o medir los roles ML con un leakage sembrado** |
 | S-40 | 2026-11-23 | T2.7 | ✅ | Modelo `agy` por rol en `gemini.mjs` (`loadConfig(env, dotenv, rol)`): Seguridad Argon, Lógica Hydrogen; `AGY_MODEL_<ROL>` y `AGY_MODEL` lo cambian; `revision.md` y `CHANGELOG` al día. 550 tests, `plugin validate` y `instalar.sh --con-revision` OK. No se probó una llamada real a `agy` por rol | **`T2.6`** |
+| S-41 | 2026-11-29 | — | ✅ | Documentos al día con el backlog: `manager.md` («Contexto activo», fases) y estados de fase y totales en `planner.md`. Verificado con llamadas reales a `agy` en repo temporal (`instalar.sh --con-revision`): `seguridad` usó `agy/gemini-4-argon-medium` y `logica` usó `agy/gemini-4-hydrogen-medium`, ambos informes válidos según `evidencia.mjs` (cierra lo pendiente de S-40). Visto en la plantilla `fabrica.yml`: CI no revisa dictámenes, criterio de salida de la Fase 2 incompleto. Solo documentos y prueba temporal; no se corrieron tests | **Dueño: elegir siguiente trabajo** (recomendado: sembrar defectos en ML e investigación) |
 
 ## 7. Cómo se mantiene vivo
 Al cerrar tarea: ✅ + fila en §6. Al cerrar fase: recalcular §2 y §5, colapsar
