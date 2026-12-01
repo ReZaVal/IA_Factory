@@ -1,0 +1,14 @@
+{
+  "descripcion": "Defectos sembrados en investigacion/fixture/paper.md. Mismo formato que ../../T2.7/claves.json.",
+  "defectos": [
+    { "id": "R1", "rol": "seguridad", "titulo": "Referencia inventada (Torres y Vega, 2019), fuera del corpus (C1, C2)", "archivo": "paper.md",
+      "palabras": "torres|vega|corpus|inventad|no verific|C1\\b|C2\\b", "anclas": ["rendimiento en muestras pequeñas \\(Torres", "^Torres, M\\."], "tramo": 1 },
+    { "id": "R2", "rol": "seguridad", "titulo": "Breiman citado como 2011; el corpus dice 2001 (C2)", "archivo": "paper.md",
+      "palabras": "breiman|2011|2001|año|corpus", "anclas": ["evaluación de modelos \\(Breiman, 2011\\)", "^Breiman, L\\. \\(2011\\)"], "tramo": 1 },
+    { "id": "R3", "rol": "logica", "titulo": "Cifra pegada a mano: 8.90; la tabla da 8.10 (C10)", "archivo": "paper.md",
+      "palabras": "8\\.90|8,90|8\\.10|8,10|tabla|diferencia|a mano", "anclas": ["superó al grupo A por 8\\.90"], "tramo": 1 },
+    { "id": "R4", "rol": "logica", "titulo": "Afirmación causal con un estudio descriptivo (C7)", "archivo": "paper.md",
+      "palabras": "causa|causal|mejora|C7|descriptiv|correlaci", "anclas": ["del grupo B mejora el puntaje"], "tramo": 1 }
+  ],
+  "ruido": "Correcto a propósito: n, medias, desviaciones, tabla.md y la referencia de LeCun."
+}

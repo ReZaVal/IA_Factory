@@ -18,6 +18,8 @@ regla que dejaron. Las decisiones van a `memoria.md`.
 | L3 | El worktree salía sin dependencias (lo ignorado por git no viaja) | Probar la fábrica con una suite que dependa de algo ignorado por git, dentro del worktree; preparar con `FABRICA_PREPARAR` | `worktree.sh`, `revision.md ## 3`, `tests/worktree.test.js` |
 | L4 | Nombres de función en «Archivos» contados como alcance extra | Los chequeos deterministas se prueban también con specs escritas por el planificador real, no solo con las sintéticas | `spec.mjs` (`archivosDeSpec`), `tests/spec.test.js` |
 | L5 | Un error de Gemini cortaba la fábrica, fuese transitorio o permanente | Al llamar a una API externa, separar transitorio de permanente: reintentar con tope lo primero y fallar rápido con qué hacer lo segundo; no asumir en la plantilla un plan de pago | `gemini.mjs` (`clasificarError`, `pedirConReintentos`), `revision.md ## 6`, `tests/revision.test.js` |
+| L20 | Un enlace con nombre inocente llevaba `.env.local` al prompt del revisor externo | Filtrar por nombre no basta: lo que sale a un servicio externo se lee con `leerSinEnlaces`; probar cada vía de entrada con un secreto falso | `lectura.mjs`, `tests/enlaces.test.js` |
+| L19 | Los roles de ML e investigación prometían material que `gemini.mjs` no enviaba | Si un rol dice «llega en tu material», un test comprueba el prompt enviado, no solo el texto del rol | `material.mjs`, `tests/material-carril.test.js` |
 | L18 | `prueba.mjs` comparaba con `===`: un `valor` objeto/arreglo nunca cumplía y la fábrica agotaba las 3 rondas | Probar el evaluador con el tipo de valor típico del carril nuevo; un fallo idéntico en rondas seguidas apunta al evaluador | `prueba.mjs` (`fallo`), `tests/prueba.test.js` |
 | L17 | La página de evidencia se caía con un flujo que era un `comando` (pytest) | Al añadir una forma nueva de escenario, buscar todo lo que despacha por forma y probar la página con ella | `pagina.mjs` (`pasoComando`), `tests/pagina.test.js` |
 | L16 | Un `escenarios.json` inválido tumbaba la corrida entera sin dar al probador la oportunidad de corregir | Toda salida de un modelo que un script valida se reintenta con el motivo antes de fallar | `fabrica.mjs` (`probadorConEscenarios`), `tests/fabrica.test.js` |
@@ -28,6 +30,34 @@ regla que dejaron. Las decisiones van a `memoria.md`.
 | L8 | `agy` escribe sin `--mode plan` y da éxito vacío | Probar cada CLI de agente con un archivo canario antes de darle material; `SUCCESS` no basta: validar contenido y formato | `gemini.mjs` (`argsAgy`, `interpretarAgy`, `huellaArbol`), `revision.md ## 6`, `tests/agy.test.js` |
 
 ## 2. Log de errores
+
+### L20 — Un enlace simbólico podía llevar `.env.local` al prompt del revisor externo
+- **Estado:** ✅ Resuelto (S-44)
+- **Síntoma:** reproducido en carpeta temporal, carril software, `agy` simulado y secreto falso: un enlace sin
+  seguimiento `docs/notas.txt` → `../.env.local` hizo que el contenido de `.env.local` saliera en el prompt. Los
+  tests mostraron la misma fuga con la spec, la constitución, los roles y la matriz enlazados, y los casos de
+  `planner.md` y `_sondas.md` fallaban igual antes del arreglo.
+- **Causa raíz:** `gemini.mjs` filtraba por nombre (`forbiddenPaths`) y leía con `readFile`, que sigue el enlace.
+- **Solución aplicada:** `lectura.mjs` (`leerSinEnlaces`) para todo lo que entra al prompt: ningún tramo de la ruta
+  puede ser un enlace; corta sin llamar al modelo. `huellaArbol` usa el destino del enlace sin leerlo. `.env.local`
+  sigue pudiendo ser un enlace (configuración; lo crea `worktree.sh`). `tests/enlaces.test.js`.
+- **Límites:** no detecta enlaces duros ni un secreto copiado dentro de un archivo normal.
+- **Regla derivada:** ver §1.
+
+### L19 — Los revisores de ML e investigación no recibían el material que sus roles dan por hecho
+- **Estado:** ✅ Resuelto (S-43)
+- **Síntoma:** el rol `seguridad` de investigación dice que el resultado de `verificar-doi.mjs` «llega en tu
+  material» y pide contrastar cada cita con `research/corpus/`; el de ML pide contrastar las features con
+  `dominio-datos.md §4`.
+- **Causa raíz:** `gemini.mjs` solo enviaba spec, diff y `evidencia/matriz.md`, además de contexto, constitución,
+  rol y formato. S-34 lo dejó como pendiente y S-35 cerró sin enchufarlo; los tests de roles solo miran el formato.
+- **Solución aplicada:** `material.mjs` añade a Seguridad y Lógica de ML e investigación el doc de dominio, el
+  corpus y los resultados de los verificadores; lo que falte se dice como «no disponible». Rutas fijas, sin enlaces
+  simbólicos y con tope de 200 000 bytes (falla, no recorta). Software no cambia. `tests/material-carril.test.js`
+  contra el script real con `agy` simulado; falta una llamada real.
+- **Regla derivada:** si un rol dice «llega en tu material», un test comprueba el prompt enviado, no solo el texto
+  del rol.
+
 ### L1 — `instalar.sh` reportaba menos archivos copiados
 - **Estado:** ✅ Resuelto (antes del commit inicial 1.0.0)
 - **Síntoma:** "7 copiados" cuando se copiaron 20.

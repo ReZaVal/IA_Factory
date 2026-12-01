@@ -1,3 +1,7 @@
+<!-- IA Factory: en el carril ML este archivo sale a Google (Seguridad y Lógica lo
+reciben, revision.md ## 6). Nada sensible: ni datos reales, ni nombres de columnas
+reservados, ni rutas privadas, ni claves. -->
+
 ## 1. Fuente y carga
 <De dónde salen los datos, qué es inmutable, cómo se carga de forma
 reproducible (un comando), dónde quedan los artefactos.>

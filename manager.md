@@ -35,11 +35,12 @@ plan. Error detectado → `learn.md` antes de corregirlo.
   (`radio` informa); no revisa dictámenes. El bloqueo por dictamen faltante o
   alterado está en el gatekeeper (`integrar.mjs`), no en CI como pide el criterio
   de salida. Falta que el dueño decida: llevarlo a CI o ajustar el criterio.
-- **Errores abiertos (`learn.md`):** `L6`, `L12`; `L9` mitigado.
+- **Errores abiertos (`learn.md`):** `L6`, `L12`; `L9` mitigado. (`L20` ✅, S-44.)
 - **Del dueño:** `P1`, `P4`, `P5`. Sin registro revisado de visto bueno para la
   lista de rutas de núcleo (S-23) ni para la constitución de investigación (S-31).
-- **Próximos pasos (recomendado, sin decidir):** medir los roles de ML e
-  investigación con defectos sembrados.
+- **Próximos pasos:** medir los roles de ML e investigación
+  (`docs/superpowers/spikes/roles-carriles/plan.md`, opción A elegida; `L19` ✅, S-43). Los repos de prueba
+  tienen una copia anterior de la fábrica.
 
 ## Mapa de extractos por fase
 ### Fase 1 — Núcleo del pipeline

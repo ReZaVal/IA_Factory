@@ -8,7 +8,7 @@
 // pasa por evidencia.mjs (D14): uno inválido se reintenta y, si sigue inválido, no se guarda.
 // Uso: node scripts/revision/gemini.mjs <spec|seguridad|logica> --tarea TX.Y [--carril software] [--base REF]
 //      node scripts/revision/gemini.mjs --modelos
-import { readFile, writeFile, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { readFile, readlink, lstat, writeFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -19,6 +19,8 @@ import { fileURLToPath } from "node:url";
 import { filaBacklog, precheckSpec, tablaChequeos, buildSpecPrompt } from "./spec.mjs";
 import { validarInforme, supuestosDeSpec, existeEvidencia } from "./evidencia.mjs";
 import { ROLES_CON_SONDAS } from "./sondas.mjs";
+import { materialCarril } from "./material.mjs";
+import { leerSinEnlaces } from "./lectura.mjs";
 
 export const ROLES = ["spec", "seguridad", "logica"];
 
@@ -119,12 +121,13 @@ export function loadConfig(env, dotenvText, rol = "") {
   };
 }
 
-/** @param {{ tarea: string, spec: string, diff: string, matriz?: string }} ctx */
-export function buildPrompt({ tarea, spec, diff, matriz = "" }) {
+/** @param {{ tarea: string, spec: string, diff: string, matriz?: string, material?: string }} ctx */
+export function buildPrompt({ tarea, spec, diff, matriz = "", material = "" }) {
   return [
     `# Tarea ${tarea}`,
     "## Spec de la tarea",
     spec || "(No hay spec en specs/ para esta tarea: revisa contra el diff y repórtalo como hallazgo MEDIUM.)",
+    ...(material ? [material] : []),
     "## Diff a revisar",
     "```diff",
     diff || "(diff vacío)",
@@ -289,7 +292,7 @@ async function collectDiff(base) {
   const nuevos = [];
   let bytes = 0;
   for (const f of untracked) {
-    const text = await readFile(path.join(ROOT, f), "utf8");
+    const text = (await leerSinEnlaces(ROOT, f)) ?? "";
     bytes += text.length;
     if (bytes > MAX_UNTRACKED_BYTES) throw new Error(`Archivos nuevos demasiado grandes para revisar (> ${MAX_UNTRACKED_BYTES} bytes)`);
     nuevos.push(`--- /dev/null\n+++ b/${f} (archivo nuevo)\n${text.split("\n").map((l) => `+${l}`).join("\n")}`);
@@ -301,7 +304,9 @@ async function collectDiff(base) {
 async function huellaArbol() {
   const hash = createHash("sha256").update(git(["status", "--porcelain"])).update(git(["diff", "HEAD"]));
   for (const f of git(["ls-files", "--others", "--exclude-standard"]).split("\n").filter(Boolean)) {
-    hash.update(f).update(await readFile(path.join(ROOT, f)));
+    const ruta = path.join(ROOT, f);
+    // De un enlace cuenta a dónde apunta: leerlo lo seguiría (L20) y falla si es una carpeta.
+    hash.update(f).update((await lstat(ruta)).isSymbolicLink() ? await readlink(ruta) : await readFile(ruta));
   }
   return hash.digest("hex");
 }
@@ -367,8 +372,7 @@ async function listModels({ motor, agy, apiKey }) {
 /** Material del auditor de spec; los chequeos deterministas también encabezan su informe. */
 async function specInput(tarea, spec) {
   if (!spec) throw new Error(`No hay specs/${tarea}.md: el planificador la escribe antes de auditarla (revision.md ## 3)`);
-  const plannerPath = path.join(ROOT, "planner.md");
-  const planner = existsSync(plannerPath) ? await readFile(plannerPath, "utf8") : "";
+  const planner = (await leerSinEnlaces(ROOT, "planner.md")) ?? "";
   const chequeos = precheckSpec({ spec, planner, tarea });
   return {
     prompt: buildSpecPrompt({ tarea, spec, fila: filaBacklog(planner, tarea), chequeos }),
@@ -390,21 +394,28 @@ async function main() {
   if (!cfg.model) throw new Error("Falta GEMINI_MODEL (lista los disponibles con --modelos; ver revision.md ## 6)");
 
   const roles = path.join(ROOT, "scripts/revision/roles");
-  const constitucionPath = path.join(ROOT, `constitucion-${args.carril}.md`);
-  if (!existsSync(constitucionPath)) process.stderr.write(`Aviso: no hay constitucion-${args.carril}.md; las reglas duras salen solo de _contexto.md\n`);
+  // Todo lo que entra al prompt se lee sin seguir enlaces (L20). `.env.local` no: es configuración y worktree.sh lo enlaza.
+  const leerMaterial = (ruta) => leerSinEnlaces(ROOT, path.relative(ROOT, ruta));
+  const obligatorio = async (ruta) => {
+    const texto = await leerMaterial(ruta);
+    if (texto === null) throw new Error(`Falta ${path.relative(ROOT, ruta)}`);
+    return texto;
+  };
+  const constitucion = await leerMaterial(path.join(ROOT, `constitucion-${args.carril}.md`));
+  if (constitucion === null) process.stderr.write(`Aviso: no hay constitucion-${args.carril}.md; las reglas duras salen solo de _contexto.md\n`);
   const system = buildSystem({
-    contexto: await readFile(path.join(roles, "_contexto.md"), "utf8"),
+    contexto: await obligatorio(path.join(roles, "_contexto.md")),
     carril: args.carril,
-    constitucion: existsSync(constitucionPath) ? await readFile(constitucionPath, "utf8") : "",
-    rol: [await readFile(rutaRol(roles, args.carril, args.rol), "utf8"), ...(ROLES_CON_SONDAS.includes(args.rol) ? [await readFile(path.join(roles, "_sondas.md"), "utf8")] : [])].join("\n\n"),
-    formato: await readFile(path.join(roles, "_formato.md"), "utf8")
+    constitucion: constitucion ?? "",
+    rol: (await Promise.all([rutaRol(roles, args.carril, args.rol), ...(ROLES_CON_SONDAS.includes(args.rol) ? [path.join(roles, "_sondas.md")] : [])].map(obligatorio))).join("\n\n"),
+    formato: await obligatorio(path.join(roles, "_formato.md"))
   });
-  const specPath = path.join(ROOT, "specs", `${args.tarea}.md`);
-  const spec = existsSync(specPath) ? await readFile(specPath, "utf8") : "";
+  const spec = (await leerMaterial(path.join(ROOT, "specs", `${args.tarea}.md`))) ?? "";
   const outDir = path.join(ROOT, ".revision", args.tarea);
-  const matrizPath = path.join(outDir, "evidencia", "matriz.md");
-  const matriz = existsSync(matrizPath) ? await readFile(matrizPath, "utf8") : "";
-  const { prompt, previo, base } = args.rol === "spec" ? await specInput(args.tarea, spec) : { prompt: buildPrompt({ tarea: args.tarea, spec, diff: await collectDiff(args.base), matriz }), previo: "", base: args.base };
+  const matriz = (await leerSinEnlaces(ROOT, path.join(".revision", args.tarea, "evidencia", "matriz.md"))) ?? "";
+  // Antes del diff: un enlace simbólico en el material debe cortar con su propio motivo.
+  const material = await materialCarril({ root: ROOT, carril: args.carril, tarea: args.tarea, rol: args.rol });
+  const { prompt, previo, base } = args.rol === "spec" ? await specInput(args.tarea, spec) : { prompt: buildPrompt({ tarea: args.tarea, spec, diff: await collectDiff(args.base), matriz, material }), previo: "", base: args.base };
   const pedir = (texto) => (cfg.motor === "agy" ? callAgy : callGemini)({ ...cfg, system, prompt: texto });
   const opciones = { existe: existeEvidencia(ROOT, args.tarea), specConSupuestos: supuestosDeSpec(spec).length > 0, rol: args.rol };
   const informe = await informeValido(pedir, prompt, (texto) => validarInforme(texto, opciones).problemas);
