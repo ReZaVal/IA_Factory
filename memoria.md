@@ -403,7 +403,7 @@ Esquema formal: `skills/ia-factory/plantillas/revision/scripts/revision/dictamen
   frente a 238/350 s). Es el elegido por el dueño. Muestra pequeña: no prueba que Hydrogen sea mejor que Neon.
 - **Alternativas rechazadas:** Neon (misma calidad, más lento); elegir sin consultar (el dueño exige la consulta).
 - **Impacto:** complementa `D20` (Argon sigue siendo el revisor de Seguridad preferido cuando exista). Cierra `L21`.
-  El cableado de la consulta en `gemini.mjs` aún no está hecho: tarea pendiente.
+  Cableado en `gemini.mjs` en S-50.
 
 ## 5. Preguntas abiertas
 - [ ] **P1 — Ritmo, duración de sesión y deadline.** Provisional: 1 sesión por

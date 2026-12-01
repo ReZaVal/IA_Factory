@@ -32,7 +32,7 @@ regla que dejaron. Las decisiones van a `memoria.md`.
 ## 2. Log de errores
 
 ### L21 — `agy` dejó de ofrecer Argon, el modelo por defecto del producto
-- **Estado:** 🟡 Decidido (S-49, `D22`); falta cablear la consulta en el producto (S-47)
+- **Estado:** ✅ Resuelto (S-50, `D22`; S-47)
 - **Síntoma:** `TK-001`, corrida 1 de ML/Seguridad: `invalid model selection … gemini-4-argon-medium is not
   recognized`. `agy models` (2026-12-01, `agy` 1.5.21) no lista ningún `gemini-4-argon-*`; sí Neon, Carbon, Hydrogen,
   «Orchestrator (Argon)» (`gemini-pro-orchestrator-argon`) y Claude. El 2026-11-29 (S-41) Argon respondió.
@@ -46,7 +46,7 @@ regla que dejaron. Las decisiones van a `memoria.md`.
   Hydrogen en Seguridad antes de decidir (`docs/superpowers/spikes/seguridad-relevo/TK-002.md`).
   S-49: `TK-002` midió ambos y cumplen; el dueño elige Hydrogen como relevo (`D22`) y exige consultarle siempre entre
   Hydrogen y Argon. **Regla propagada:** ningún rol depende de un único nombre de modelo sin comprobar antes que
-  `agy models` lo lista; si falta, se pregunta al usuario, no se sustituye en silencio. Pendiente en código.
+  `agy models` lo lista; si falta, se pregunta al usuario, no se sustituye en silencio. Cableado en `gemini.mjs` (S-50): `consultaSeguridad` y `consultarSeguridad`; los demás roles conservan su modelo por rol.
 
 ### L20 — Un enlace simbólico podía llevar `.env.local` al prompt del revisor externo
 - **Estado:** ✅ Resuelto (S-44)

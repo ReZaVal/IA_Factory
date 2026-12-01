@@ -262,6 +262,10 @@ Formato común de informes: `scripts/revision/roles/_formato.md`
   `AGY_MODEL_<ROL>` (p. ej. `AGY_MODEL_LOGICA`) o, para todos los roles, con
   `AGY_MODEL`, en el entorno o en `.env.local`; manda `AGY_MODEL_<ROL>`, luego
   `AGY_MODEL`. `GEMINI_MODEL` no aplica a este motor.
+- **Seguridad pregunta (`D22`):** si no fijaste `AGY_MODEL_SEGURIDAD` ni `AGY_MODEL`, Seguridad no usa un modelo
+  por defecto: lee `agy models` y te pregunta entre Argon e Hydrogen (si Argon no está, te lo dice y pide confirmar
+  Hydrogen). Sin terminal (la fábrica) falla antes de llamar al modelo y dice qué variable fijar. Hydrogen es el
+  relevo medido (`TK-002`); la decisión es tuya.
 - **Seguridad de `agy`:** corre siempre en `--mode plan`, desde una carpeta
   temporal y con el material dentro del prompt. Sin `plan` puede escribir,
   incluso fuera de la carpeta de trabajo. Si el árbol cambia, el informe se
@@ -295,4 +299,5 @@ Formato común de informes: `scripts/revision/roles/_formato.md`
 - `.env.local` de ejemplo (todo opcional con `agy`):
   ```
   AGY_MODEL_LOGICA=gemini-4-hydrogen-medium
+  AGY_MODEL_SEGURIDAD=gemini-4-hydrogen-medium   # tras elegirlo con el dueño (D22)
   ```

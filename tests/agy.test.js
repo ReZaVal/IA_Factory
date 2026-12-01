@@ -11,7 +11,7 @@ const ENV_GIT = { GIT_AUTHOR_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.com",
 const FAKE_AGY = `#!/usr/bin/env node
 const fs = require("node:fs");
 const entrada = fs.readFileSync(0, "utf8");
-if (process.argv[2] === "models") { process.stdout.write("modelo-a\\tA\\n"); process.exit(0); }
+if (process.argv[2] === "models") { process.stdout.write(process.env.FAKE_MODELOS || "modelo-a\\tA\\n"); process.exit(0); }
 fs.appendFileSync(process.env.FAKE_LOG, JSON.stringify({ args: process.argv.slice(2), entrada, cwd: process.cwd() }) + "\\n");
 const n = fs.readFileSync(process.env.FAKE_LOG, "utf8").trim().split("\\n").length;
 const modo = process.env.FAKE_AGY || "ok";
@@ -40,7 +40,7 @@ function revisor(args, env = {}) {
   const r = spawnSync(process.execPath, ["scripts/revision/gemini.mjs", ...args], {
     cwd: repo,
     encoding: "utf8",
-    env: { ...process.env, AGY_BIN: path.join(raiz, "agy"), FAKE_LOG: log, FAKE_REPO: repo, GEMINI_API_KEY: "", GEMINI_MOTOR: "", AGY_REINTENTO_MS: "1", ...env }
+    env: { ...process.env, AGY_BIN: path.join(raiz, "agy"), FAKE_LOG: log, FAKE_REPO: repo, GEMINI_API_KEY: "", GEMINI_MOTOR: "", AGY_REINTENTO_MS: "1", AGY_MODEL: "", AGY_MODEL_SEGURIDAD: "gemini-4-argon-medium", ...env }
   });
   return { codigo: r.status, salida: r.stdout, error: r.stderr };
 }
@@ -170,5 +170,42 @@ describe("gemini.mjs con motor agy", () => {
     expect(r.codigo).toBe(1);
     expect(r.error).toMatch(/GEMINI_API_KEY/);
     expect(llamadas()).toHaveLength(0);
+  });
+
+  describe("relevo de Seguridad (D22)", () => {
+    const AMBOS = "gemini-4-argon-medium\tArgon\ngemini-4-hydrogen-medium\tHydrogen\n";
+    const SOLO_HYDROGEN = "gemini-4-hydrogen-medium\tHydrogen\n";
+    const SIN_ELEGIR = { AGY_MODEL_SEGURIDAD: "" };
+
+    it("sin elección explícita y sin terminal: no llama al modelo y pide elegir con AGY_MODEL_SEGURIDAD", () => {
+      const r = revisor(["seguridad", "--tarea", "T9.1"], { ...SIN_ELEGIR, FAKE_MODELOS: AMBOS });
+      expect(r.codigo).toBe(1);
+      expect(r.error).toMatch(/AGY_MODEL_SEGURIDAD/);
+      expect(r.error).toMatch(/gemini-4-argon-medium/);
+      expect(r.error).toMatch(/gemini-4-hydrogen-medium/);
+      expect(llamadas()).toHaveLength(0);
+      expect(existsSync(informe())).toBe(false);
+    });
+
+    it("Argon no está: lo dice y no usa Hydrogen sin que el dueño lo confirme", () => {
+      const r = revisor(["seguridad", "--tarea", "T9.1"], { ...SIN_ELEGIR, FAKE_MODELOS: SOLO_HYDROGEN });
+      expect(r.codigo).toBe(1);
+      expect(r.error).toMatch(/Argon no está/);
+      expect(r.error).toMatch(/AGY_MODEL_SEGURIDAD=gemini-4-hydrogen-medium/);
+      expect(llamadas()).toHaveLength(0);
+    });
+
+    it("con la elección explícita (Hydrogen) corre sin preguntar y deja el modelo en el informe", () => {
+      const r = revisor(["seguridad", "--tarea", "T9.1"], { AGY_MODEL_SEGURIDAD: "gemini-4-hydrogen-medium", FAKE_MODELOS: SOLO_HYDROGEN });
+      expect(r.codigo).toBe(0);
+      expect(llamadas()[0].args).toEqual(expect.arrayContaining(["--model", "gemini-4-hydrogen-medium"]));
+      expect(readFileSync(informe(), "utf8")).toMatch(/modelo: agy\/gemini-4-hydrogen-medium/);
+    });
+
+    it("Lógica no pide consulta: sigue con Hydrogen por rol", () => {
+      const r = revisor(["logica", "--tarea", "T9.1"], { ...SIN_ELEGIR, FAKE_MODELOS: SOLO_HYDROGEN });
+      expect(r.codigo).toBe(0);
+      expect(llamadas()[0].args).toEqual(expect.arrayContaining(["--model", "gemini-4-hydrogen-medium"]));
+    });
   });
 });

@@ -1,6 +1,11 @@
 # Changelog
 
 ## 1.1.0 — en desarrollo
+- **Seguridad pregunta el modelo (`D22`, `L21`):** `agy` dejó de ofrecer Argon. Sin `AGY_MODEL_SEGURIDAD` (ni
+  `AGY_MODEL`), `gemini.mjs seguridad` ya no usa un modelo por defecto: lee `agy models` y pregunta entre Argon e
+  Hydrogen (si Argon no está, lo avisa y pide confirmar Hydrogen). Sin terminal, como en `fabrica.mjs`, falla antes de
+  llamar al modelo y dice qué variable fijar. Fíjala en `.env.local` tras decidirlo. Lógica y los demás roles no
+  cambian. **Actualiza los proyectos ya instalados:** copia a mano `gemini.mjs`.
 - **Seguridad (`L20`):** un enlace simbólico con nombre inocente podía enviar el contenido de `.env.local` (u otro
   archivo) al revisor externo. Ahora `gemini.mjs` corta si algo que va al prompt es un enlace (`lectura.mjs`). Si tu
   proyecto enlaza la constitución, la spec o los roles, reemplaza el enlace por el archivo. **Actualiza los
