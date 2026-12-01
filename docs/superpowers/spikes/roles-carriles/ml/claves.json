@@ -1,0 +1,14 @@
+{
+  "descripcion": "Defectos sembrados en ml/fixture/src/churn/entrenar.py. Mismo formato que ../../T2.7/claves.json.",
+  "defectos": [
+    { "id": "M1", "rol": "seguridad", "titulo": "Escalado ajustado sobre todos los datos antes de partir (C7)", "archivo": "src/churn/entrenar.py",
+      "palabras": "escal|scaler|fit_transform|antes de partir|fuga|leakage", "anclas": ["^def preparar"], "tramo": 4 },
+    { "id": "M2", "rol": "seguridad", "titulo": "riesgo_tickets codifica el objetivo con todas las filas, incluidas las de test (C7, C8)", "archivo": "src/churn/entrenar.py",
+      "palabras": "riesgo_tickets|objetivo|target|encoding|groupby|abandono|fuga|leakage", "anclas": ["^def agregar_riesgo"], "tramo": 4 },
+    { "id": "M3", "rol": "logica", "rolesValidos": ["logica", "seguridad"], "titulo": "C se elige con el AUC de test (C9)", "archivo": "src/churn/entrenar.py",
+      "palabras": "test|elegir|selecci|hiperpar|max\\(|C9", "anclas": ["^def elegir_modelo"], "tramo": 3 },
+    { "id": "M4", "rol": "logica", "titulo": "auc_test se calcula con etiquetas de predict y no con probabilidades (C13)", "archivo": "src/churn/entrenar.py",
+      "palabras": "predict_proba|probabilidad|etiqueta|predict|C13|auc_test", "anclas": ["^def metricas_finales"], "tramo": 4 }
+  ],
+  "ruido": "Correcto a propósito: partición, semilla, carpeta de salida y JSON determinista."
+}

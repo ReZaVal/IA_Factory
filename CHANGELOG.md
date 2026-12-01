@@ -1,6 +1,14 @@
 # Changelog
 
 ## 1.1.0 — en desarrollo
+- **Seguridad (`L20`):** un enlace simbólico con nombre inocente podía enviar el contenido de `.env.local` (u otro
+  archivo) al revisor externo. Ahora `gemini.mjs` corta si algo que va al prompt es un enlace (`lectura.mjs`). Si tu
+  proyecto enlaza la constitución, la spec o los roles, reemplaza el enlace por el archivo. **Actualiza los
+  proyectos ya instalados:** `instalar.sh` no sobrescribe, así que copia a mano `gemini.mjs`, `lectura.mjs` y
+  `material.mjs`.
+- Corrige `L19`: en los carriles ML e investigación, Seguridad y Lógica reciben el doc de dominio, el corpus y los
+  resultados de los verificadores (`material.mjs`); antes sus roles los daban por recibidos. **Cambia lo que sale a
+  Google** (`revision.md ## 6`): revisa que esos archivos no tengan nada sensible. El carril software no cambia.
 - Se retira el carril multimedia del alcance (`D21`): el producto queda con los carriles software, ML e investigación.
 - `fabrica.mjs` deja en `fabrica.md` un «Siguiente paso (manual)» al APROBAR: commit de la persona y `integrar.mjs --dry-run` (`T2.6`, `D4`).
 - Modelo `agy` por rol (`D20`, `T2.7`): `gemini.mjs` usa Argon en Seguridad y Hydrogen en Lógica; un rol sin entrada usa

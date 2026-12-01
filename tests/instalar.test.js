@@ -42,6 +42,8 @@ const NUEVOS_1_1 = [
   "scripts/fabrica/worktree.sh",
   "scripts/revision/gatekeeper.mjs",
   "scripts/revision/evidencia.mjs",
+  "scripts/revision/material.mjs",
+  "scripts/revision/lectura.mjs",
   "scripts/revision/pagina.mjs",
   "scripts/revision/api.mjs",
   "scripts/revision/dictamen.mjs",

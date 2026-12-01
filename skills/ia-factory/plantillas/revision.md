@@ -277,9 +277,18 @@ Formato común de informes: `scripts/revision/roles/_formato.md`
 - **Cuota agotada (cualquier motor, también Claude):** la fábrica sale con `3`
   y dice con qué orden relanzar cuando se reinicie; no gasta ronda.
 - **Qué sale a Google:** `_contexto.md`, la constitución del carril, la spec,
-  la fila de la tarea en `planner.md §4` (auditor de spec), el diff y los
-  archivos nuevos. Las capturas no: las lee `revisor-ui` (Claude).
-  El script aborta si el diff incluye `local_privado/` o archivos `.env`.
+  la fila de la tarea en `planner.md §4` (auditor de spec), el diff, los
+  archivos nuevos y `evidencia/matriz.md`. Las capturas no: las lee `revisor-ui` (Claude).
+  En los carriles ML e investigación, Seguridad y Lógica reciben además, aunque no
+  hayan cambiado: `dominio-datos.md` (ML) o `dominio-investigacion.md` y las fuentes
+  de `research/corpus/*.md` (sin README ni `_*`), y los resultados de los
+  verificadores en `.revision/TX.Y/ml/` o `investigacion/`. **Revisa que no tengan
+  nada sensible.** Un enlace simbólico en esas rutas, o más de 200 000 bytes, corta
+  la revisión.
+  El script aborta si el diff incluye `local_privado/` o archivos `.env`, y si
+  algo que va al prompt (archivo nuevo, spec, `planner.md`, constitución, roles,
+  matriz o material del carril) es un enlace simbólico. No detecta enlaces duros
+  ni secretos copiados dentro de un archivo normal.
   Antes de enviar código privado o de clientes, revisa los términos de tu
   plan: con la capa gratuita de la API, Google puede usar el contenido para
   mejorar sus productos.
