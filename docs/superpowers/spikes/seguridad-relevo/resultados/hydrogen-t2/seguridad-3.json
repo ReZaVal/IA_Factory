@@ -1,0 +1,9 @@
+{
+  "candidato": "hydrogen",
+  "fixture": 2,
+  "rol": "seguridad",
+  "n": 3,
+  "modelo": "gemini-4-hydrogen-medium",
+  "estado": "ok",
+  "segundos": 45
+}

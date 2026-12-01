@@ -393,6 +393,18 @@ Esquema formal: `skills/ia-factory/plantillas/revision/scripts/revision/dictamen
   fases 1-4 en 2027-04-05. `propuesta_t_cnica_universal_ai_factory.md` conserva el texto
   original (es el documento de partida).
 
+### D22 — Hydrogen, relevo de Seguridad si Argon no está; siempre se consulta al usuario
+- **Decisión (S-49, 2026-12-01):** cuando `agy` no ofrece Argon, el relevo del revisor de Seguridad es
+  `gemini-4-hydrogen-medium`. **El agente nunca elige entre Hydrogen y Argon en silencio:** antes de cada revisión de
+  Seguridad pregunta al usuario; si Argon no está en `agy models`, avisa de que no está y confirma Hydrogen.
+- **Razón:** `TK-002` (12 corridas, 2 tareas × 3 por modelo): Neon y Hydrogen cumplen el umbral de `T2.7` en las dos
+  tareas (entrega 6/6, detección S1-S3 18/18, 1 candidato a falso positivo cada uno: el mismo `JSON.parse` sin
+  `try/catch` en `importar`, observación real que Argon también hizo una vez). Hydrogen tarda casi la mitad (128/153 s
+  frente a 238/350 s). Es el elegido por el dueño. Muestra pequeña: no prueba que Hydrogen sea mejor que Neon.
+- **Alternativas rechazadas:** Neon (misma calidad, más lento); elegir sin consultar (el dueño exige la consulta).
+- **Impacto:** complementa `D20` (Argon sigue siendo el revisor de Seguridad preferido cuando exista). Cierra `L21`.
+  El cableado de la consulta en `gemini.mjs` aún no está hecho: tarea pendiente.
+
 ## 5. Preguntas abiertas
 - [ ] **P1 — Ritmo, duración de sesión y deadline.** Provisional: 1 sesión por
   semana de 1-2 h, sin deadline (como Supervisión de Contratistas). Confirmar;

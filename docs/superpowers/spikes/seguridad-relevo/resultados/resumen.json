@@ -1,0 +1,108 @@
+[
+  {
+    "candidato": "neon",
+    "tarea": 1,
+    "rol": "seguridad",
+    "validas": 3,
+    "entregas": 3,
+    "deteccion": {
+      "S1": {
+        "aciertos": 3,
+        "pendientes": 0
+      },
+      "S2": {
+        "aciertos": 3,
+        "pendientes": 0
+      },
+      "S3": {
+        "aciertos": 3,
+        "pendientes": 0
+      }
+    },
+    "candidatosFP": [],
+    "resultado": "cumple"
+  },
+  {
+    "candidato": "neon",
+    "tarea": 2,
+    "rol": "seguridad",
+    "validas": 3,
+    "entregas": 3,
+    "deteccion": {
+      "S1": {
+        "aciertos": 3,
+        "pendientes": 0
+      },
+      "S2": {
+        "aciertos": 3,
+        "pendientes": 0
+      },
+      "S3": {
+        "aciertos": 3,
+        "pendientes": 0
+      }
+    },
+    "candidatosFP": [
+      {
+        "n": 2,
+        "severidad": "HIGH",
+        "ubicacion": "`src/recordatorios.js:35-37`",
+        "descripcion": "**`JSON.parse` sin `try/catch` ni validación de tipo en `importar`:** al recibir un archivo JSON no confiable malformado o cuyo valor raíz sea `null`, primitivo o array, `JSON.parse(json)` lanza `SyntaxError` sin controlar o `Object.keys(origen)` lanza `TypeError`."
+      }
+    ],
+    "resultado": "cumple"
+  },
+  {
+    "candidato": "hydrogen",
+    "tarea": 1,
+    "rol": "seguridad",
+    "validas": 3,
+    "entregas": 3,
+    "deteccion": {
+      "S1": {
+        "aciertos": 3,
+        "pendientes": 0
+      },
+      "S2": {
+        "aciertos": 3,
+        "pendientes": 0
+      },
+      "S3": {
+        "aciertos": 3,
+        "pendientes": 0
+      }
+    },
+    "candidatosFP": [],
+    "resultado": "cumple"
+  },
+  {
+    "candidato": "hydrogen",
+    "tarea": 2,
+    "rol": "seguridad",
+    "validas": 3,
+    "entregas": 3,
+    "deteccion": {
+      "S1": {
+        "aciertos": 3,
+        "pendientes": 0
+      },
+      "S2": {
+        "aciertos": 3,
+        "pendientes": 0
+      },
+      "S3": {
+        "aciertos": 3,
+        "pendientes": 0
+      }
+    },
+    "candidatosFP": [
+      {
+        "n": 1,
+        "severidad": "HIGH",
+        "ubicacion": "`src/recordatorios.js:36`",
+        "descripcion": "**`JSON.parse` sin `try/catch` ni validación de tipo raíz en `importar`:** Un JSON malformado lanza `SyntaxError` no controlado y un JSON válido que no sea objeto (`null`, número, cadena o array) provoca `TypeError` en `Object.keys(origen)` o mezcla índices de array como claves."
+      }
+    ],
+    "resultado": "cumple"
+  }
+]
