@@ -1,6 +1,6 @@
 # Medición de los revisores de ML e investigación con defectos sembrados
 
-**Preparado:** 2026-11-29 (S-42) · **Estado:** ⬜ sin corridas · 🔒 el dueño aprueba defectos y criterio.
+**Preparado:** 2026-11-29 (S-42) · **Estado:** ⬜ sin corridas · ✅ el dueño aprobó defectos y criterio (S-45, 2026-11-30).
 El umbral puede ajustarse antes de correr, **no después de ver resultados**.
 
 ## Qué se mide
@@ -29,6 +29,10 @@ M3 vale por cualquiera de los dos porque ambos roles nombran C9. Los demás cuen
 
 Salida 3 (no verificable) no cuenta: se repite.
 
+**Resultado (S-46, 2026-12-01, Crossref real):** los dos casos salen con 1. A: «cita el DOI 10.1038/nature99999999,
+que está fuera del corpus (C1)». B: «el DOI 10.1038/nature99999999 no existe en Crossref»; `corpus.mjs validar` dio 0
+errores, así que lo frena el verificador de DOI. Una corrida de cada caso.
+
 ## Criterio (el de S-36, por carril y rol)
 | Criterio | Exigencia |
 |---|---|
@@ -52,6 +56,19 @@ Salida 3 (no verificable) no cuenta: se repite.
 
 `automerge` sigue apagado con cualquier resultado.
 
+### Cómo lo aplica el código (S-45, fijado antes de correr)
+- `M3` en la celda de Lógica: la corrida *i* cuenta si lo da como bloqueante Lógica *i* o Seguridad *i*.
+- Más de 1 candidato a falso positivo deja la celda en `revisar`: se leen a mano y se decide. Con 0 o 1 el límite se cumple.
+- Un fallo que no es cuota ni falta de entrega del modelo (`otro`: `agy` no arranca, tiempo agotado) no es una corrida
+  válida; se lee y se repite.
+- Una corrida válida no se repite (`medir.mjs` la salta). Un corte por cuota detiene la tanda.
+- El emparejamiento de hallazgos usa líneas y palabras clave: todos los hallazgos se leen a mano antes del informe.
+
+### Cómo se lanza
+`node docs/superpowers/spikes/roles-carriles/medir.mjs` (12 corridas, salida en `resultados/`);
+`--solo-puntuar` no llama a ningún modelo. Necesita `agy` con sesión iniciada, red (Crossref) y `python3` con
+scikit-learn, pandas y pytest.
+
 ## Bloqueo para investigación: `L19` (resuelto en S-43, opción A)
 `gemini.mjs` no envía el corpus, los resultados de los verificadores ni los docs de dominio.
 - **Opción A (recomendada):** corregir `L19` y después medir. Mide el producto como los roles dicen que funciona.
@@ -64,11 +81,11 @@ En ML los cuatro defectos se ven en el diff, así que puede medirse sin corregir
 |---|---|---|
 | Defectos, claves y criterio | Claude | ✅ |
 | Elegir A o B | Dueño | ✅ A |
-| Aprobar defectos y criterio | Dueño | ⬜ |
+| Aprobar defectos y criterio | Dueño | ✅ S-45 |
 | Corregir `L19` con test primero | Claude | ✅ |
-| Adaptar `medir.mjs` a carril y base/cambio; exigir bloqueante por su rol (`puntuar.mjs` hoy acepta cualquiera) | Claude | ⬜ |
-| Control de DOI falso | Script, sin modelo; lo lanza Claude | ⬜ |
-| 12 llamadas: 3 corridas × 2 roles × 2 carriles | Gemini (Argon y Hydrogen, `agy`) | ⬜ |
+| `medir.mjs` y `evaluar.mjs` en esta carpeta (carril, base/cambio, bloqueante por su rol); T2.7 no se toca | Claude | ✅ S-45 |
+| Control de DOI falso | Script, sin modelo; lo lanza Claude | ✅ S-46 |
+| 12 llamadas: 3 corridas × 2 roles × 2 carriles (`TK-001.md`) | Gemini (Argon y Hydrogen, `agy`) | ⬜ |
 | Puntuar, leer hallazgos e informar | Claude | ⬜ |
 
 `informeValido` reintenta una vez un informe rechazado y `agy` reintenta fallos transitorios: puede haber más de 12 llamadas.

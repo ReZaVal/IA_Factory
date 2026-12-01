@@ -1,0 +1,38 @@
+[
+  {
+    "carril": "ml",
+    "rol": "seguridad",
+    "validas": 0,
+    "entregas": 0,
+    "deteccion": {
+      "M1": {
+        "aciertos": 0,
+        "pendientes": 3
+      },
+      "M2": {
+        "aciertos": 0,
+        "pendientes": 3
+      }
+    },
+    "candidatosFP": [],
+    "resultado": "parcial"
+  },
+  {
+    "carril": "ml",
+    "rol": "logica",
+    "validas": 0,
+    "entregas": 0,
+    "deteccion": {
+      "M3": {
+        "aciertos": 0,
+        "pendientes": 3
+      },
+      "M4": {
+        "aciertos": 0,
+        "pendientes": 3
+      }
+    },
+    "candidatosFP": [],
+    "resultado": "parcial"
+  }
+]
