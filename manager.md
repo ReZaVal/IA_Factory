@@ -43,7 +43,7 @@ plan. Error detectado → `learn.md` antes de corregirlo.
   (`docs/superpowers/spikes/roles-carriles/plan.md`): criterio aprobado y `medir.mjs` listo (S-45); control de DOI
   falso ✅ (S-46); `TK-001` paró sin corridas
   válidas (S-47, `L21`); relevo de Seguridad: `TK-002` midió Neon y Hydrogen (S-48);
-  el dueño eligió Hydrogen y consultar siempre Hydrogen o Argon (`D22`, S-49); cableado en `gemini.mjs` (S-50). Los repos de prueba tienen una copia
+  el dueño eligió Hydrogen y consultar siempre Hydrogen o Argon (`D22`, S-49); cableado en `gemini.mjs` (S-50). Los 3 repos de prueba ya traen la fábrica actual y Hydrogen (S-51). Los repos de prueba tienen una copia
   anterior de la fábrica.
 
 ## Mapa de extractos por fase
