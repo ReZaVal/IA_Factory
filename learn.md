@@ -31,6 +31,15 @@ regla que dejaron. Las decisiones van a `memoria.md`.
 
 ## 2. Log de errores
 
+### L24 — El título del PR de la fábrica sale de una cita, no del veredicto
+- **Estado:** 🔴 Abierto (S-56)
+- **Síntoma:** PR #1 de `IA_Factory_Repo_ML` (ML `T1.1`, vía FTD): título `T1.1: > **Vía FTD**: \`logica\` no corre por diseño (\`via.md\`), así que no es…`.
+- **Causa raíz:** `tituloPr` (`integrar.mjs`) toma la primera línea del veredicto que no sea vacía, encabezado `#` ni comentario; en una
+  vía FTD esa línea es la nota en cita (`> **Vía FTD**…`), no el resumen.
+- **Impacto:** cosmético; el PR es correcto, pero el título no dice qué hace el cambio. Se ve en todas las tareas de vía FTD.
+- **Solución:** pendiente; el dueño decide. Propuesta: saltar también las líneas de cita (`>`) y, si no queda ninguna, usar el título
+  `# ` de la spec; con test primero en `tests/integrar.test.js`.
+
 ### L23 — El gatekeeper corre `npm test` en cualquier carril y el paso manual de `fabrica.md` no pasa `--tests`
 - **Estado:** ✅ Resuelto (S-55)
 - **Síntoma:** ML `T1.1` APROBADO; el `--dry-run` que sugiere `fabrica.md` terminó en `RECHAZADO: la suite (npm test)
