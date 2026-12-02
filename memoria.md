@@ -417,20 +417,30 @@ Esquema formal: `skills/ia-factory/plantillas/revision/scripts/revision/dictamen
 ### D24 — Neon reemplaza a Argon en todo el producto
 - **Decisión (S-60, 2026-12-01, dueño):** Argon ya no existe en `agy`; Neon ocupa su lugar siempre: revisor de
   Seguridad por defecto (`MODELO_AGY_POR_ROL`) y modelo de los roles sin entrada propia (`MODELO_AGY`). La consulta
-  de `D22` se mantiene, con Neon como preferido e Hydrogen como relevo. Lógica y `spec` siguen en Hydrogen (`D20`, `D23`).
+  de `D22` se **elimina** (S-60, dueño): Seguridad usa Neon directo; `AGY_MODEL_SEGURIDAD`/`AGY_MODEL` siguen mandando. Lógica y `spec` siguen en Hydrogen (`D20`, `D23`).
 - **Razón:** `TK-002` midió Neon en Seguridad: cumple el umbral de `T2.7` (6/6 entregas, 18/18 detecciones).
 - **Impacto:** reemplaza lo dicho de Argon en `D20` y `D22`. Los registros de medición históricos (`spikes/T2.7`) no se tocan.
 
+### D25 — Se cierran P1, P4 y P5; el criterio de la Fase 2 se ajusta a lo construido
+- **Decisión (S-61, 2026-12-01, dueño):** (1) `P1`: se confirma el ritmo provisional (1 sesión por semana de 1-2 h, sin
+  deadline). (2) `P4`: se cierra; cada carril se valida en su repo sintético (`IA_Factory_Test`, `IA_Factory_ML_Test`,
+  `IA_Factory_Research_Test`). (3) `P5`: se confirma `RONDAS_SPEC = 2` y que el rol `spec` es común a todos los
+  carriles. (4) El criterio de salida de la Fase 2 pasa a «un test rojo lo bloquea en CI; un dictamen faltante o alterado
+  lo bloquea en el gatekeeper (`integrar.mjs`)», en vez de pedir ambos en CI.
+- **Razón:** es lo que ya está construido y probado; llevar los dictámenes a CI exigiría que el CI conociera la fábrica.
+- **Alternativas rechazadas:** llevar el bloqueo por dictamen a `fabrica.yml`.
+- **Impacto:** `manager.md` (criterio de la Fase 2). Sin cambios de código.
+
 ## 5. Preguntas abiertas
-- [ ] **P1 — Ritmo, duración de sesión y deadline.** Provisional: 1 sesión por
+- [x] **P1 — Ritmo, duración de sesión y deadline.** Provisional: 1 sesión por
   semana de 1-2 h, sin deadline (como Supervisión de Contratistas). Confirmar;
-  cambia el cronograma de `planner.md §5`.
+  cambia el cronograma de `planner.md §5`. → Resuelta (S-61): se confirma lo provisional, `D25`.
 - [x] **P2 — Protección de rama en repos privados.** ¿GitHub Pro/Team, o repos
   públicos? → Resuelta (S-24): repos públicos, `D19`.
 - [x] **P3 — Estructura del Brain.** Cómo se mapean `02-DOCS/wiki/` (index, log,
   carpetas por carril) y `constitution.md` sobre el harness. → Resuelta en
   `D8` (S-02).
-- [ ] **P4 — Proyecto de prueba por carril.** Qué repo de prueba usa cada carril
+- [x] **P4 — Proyecto de prueba por carril.** Qué repo de prueba usa cada carril
   para validarse (software: ¿Supervisión de Contratistas o uno sintético?).
   Bloquea el cierre de cada fase de carril. Software (S-08): repo sintético
   `/home/renzo/IA_Factory_Test` (carrito: IVA y cupones), elegido por el
@@ -438,16 +448,16 @@ Esquema formal: `skills/ia-factory/plantillas/revision/scripts/revision/dictamen
   real hecha (S-11): `T1.1` y `T1.2` aprobadas por la fábrica con `agy`. Carril ML (S-28): repo sintético
   `/home/renzo/IA_Factory_ML_Test` (churn, sklearn), creado a pedido del usuario. Corrida real ML (S-30): `T1.1` APROBADO con Flash. Investigación
   (S-35): `/home/renzo/IA_Factory_Research_Test`, `T1.1` APROBADO. Multimedia
-  retirado (`D21`). Falta que el dueño confirme si la pregunta se cierra.
+  retirado (`D21`). → Resuelta (S-61): cerrada, `D25`.
 
-- [ ] **P5 — Rondas y paso del auditor de spec.** `T1.3` dejó provisional:
+- [x] **P5 — Rondas y paso del auditor de spec.** `T1.3` dejó provisional:
   máx. 2 rondas planificador ↔ auditor y luego al usuario; el rol `spec` es
   común a todos los carriles (núcleo), no del carril software. Confirmar o
   ajustar; lo consume `T1.6`/`T1.7` (orquestador y bucle). `T1.6` (S-07)
   lo implementó con el valor provisional (`RONDAS_SPEC = 2` en `fabrica.mjs`).
   `T1.7` (S-08) añadió `RONDAS_REVISION = 3` (propuesta §5 Fase 5); su
   forma (presupuesto por tarea) quedó decidida en `D11`. Sigue abierto solo
-  lo del auditor de spec.
+  lo del auditor de spec. → Resuelta (S-61): se confirma `RONDAS_SPEC = 2` y que `spec` es núcleo común, `D25`.
 
 - [x] **P6 — Términos y cuota de Antigravity CLI.** ¿Permiten uso automatizado
   y código de clientes con Google AI Pro? ¿Cuánta cuota da por día? La FAQ de

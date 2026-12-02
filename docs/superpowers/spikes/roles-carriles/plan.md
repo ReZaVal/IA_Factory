@@ -5,7 +5,7 @@ El umbral puede ajustarse antes de correr, **no después de ver resultados**.
 
 ## Qué se mide
 Los revisores externos, solos (`gemini.mjs`), sin constructor, probador ni aprobador; mismo método que `T2.7`.
-Modelos de `D20`: Argon en Seguridad, Hydrogen en Lógica. `D20` se midió en el carril software.
+Modelos de `D20` y `D24`: Neon en Seguridad (reemplaza a Argon, que ya no existe), Hydrogen en Lógica. `D20` se midió en el carril software.
 Cada carril tiene `base/` (se confirma en el repo temporal), `fixture/` (el cambio, sin confirmar) y `claves.json`.
 
 ## Defectos

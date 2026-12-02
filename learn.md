@@ -81,7 +81,7 @@ regla que dejaron. Las decisiones van a `memoria.md`.
   (`tee <nombre>-<intento>.log`), nunca `tee` sobre el mismo archivo.
 
 ### L21 — `agy` dejó de ofrecer Argon, el modelo por defecto del producto
-- **Estado:** ✅ Resuelto (S-50, `D22`; S-47)
+- **Estado:** ✅ Resuelto (S-50, `D22`; S-61, `D24`: Neon reemplaza a Argon sin consulta)
 - **Síntoma:** `TK-001`, corrida 1 de ML/Seguridad: `invalid model selection … gemini-4-argon-medium is not
   recognized`. `agy models` (2026-12-01, `agy` 1.5.21) no lista ningún `gemini-4-argon-*`; sí Neon, Carbon, Hydrogen,
   «Orchestrator (Argon)» (`gemini-pro-orchestrator-argon`) y Claude. El 2026-11-29 (S-41) Argon respondió.
@@ -212,7 +212,7 @@ regla que dejaron. Las decisiones van a `memoria.md`.
 - **Regla derivada:** ver §1.
 
 ### L6 — `fabrica.md` de una corrida fallida confunde a la siguiente
-- **Estado:** 🔴 Abierto (S-08, tercera corrida de `T1.1`)
+- **Estado:** ✅ Resuelto (S-61): `prepararTarea` aparta el `fabrica.md` anterior a `corrida-K/` y el aprobador sabe que no es material
 - **Síntoma:** `fabrica.md` solo se escribe al terminar, así que durante la
   corrida siguiente el que hay en el worktree es el de la anterior (que
   falló). El aprobador lo leyó, vio un «1 HIGH» cuyo informe ya estaba
@@ -329,7 +329,7 @@ regla que dejaron. Las decisiones van a `memoria.md`.
 - **Regla derivada:** ver §1.
 
 ### L12 — A `revisor-codigo` le niegan la shell
-- **Estado:** 🔴 Abierto (S-17, ronda 2 de `T1.3`)
+- **Estado:** 🟡 Mitigado (S-61): `fabrica.mjs` guarda cada denegación de `claude -p` en `.revision/TX.Y/denegaciones.md` (rol y comando). Causa raíz sin confirmar; `grep` no entra en `D10` (los agentes ya tienen la herramienta Grep). Cierra cuando una corrida real deje denegaciones y se lean
 - **Síntoma:** dijo que no pudo correr `npm test`, `grep` ni `git diff --exit-code`
   «por falta de aprobación», aunque `argsClaude` permite la suite y git de lectura.
   En la ronda 1 el aprobador sí corrió `npm test`. Lo declaró en «Qué no pude

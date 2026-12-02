@@ -12,11 +12,7 @@ import {
   argsAgy,
   mensajeAgy,
   interpretarAgy,
-  cumpleFormato,
-  modeloExplicito,
-  idsDeModelos,
-  consultaSeguridad,
-  elegirOpcion
+  cumpleFormato
 } from "../skills/ia-factory/plantillas/revision/scripts/revision/gemini.mjs";
 
 describe("parseArgs", () => {
@@ -328,50 +324,5 @@ describe("pedirConReintentos con errores sin código HTTP (agy)", () => {
     let n = 0;
     await expect(pedirConReintentos(async () => (n++, sinCodigo(false)), opciones)).rejects.toThrow(/^agy: fallo X/);
     expect(n).toBe(1);
-  });
-});
-
-describe("relevo de Seguridad (D22): siempre se consulta entre Neon y Hydrogen", () => {
-  const NEON = "gemini-4-neon-medium";
-  const HYDROGEN = "gemini-4-hydrogen-medium";
-
-  it("modeloExplicito: AGY_MODEL_<ROL> > AGY_MODEL; vacío si el dueño no eligió; .env.local vale", () => {
-    expect(modeloExplicito({}, "", "seguridad")).toBe("");
-    expect(modeloExplicito({ AGY_MODEL: "global" }, "", "seguridad")).toBe("global");
-    expect(modeloExplicito({ AGY_MODEL: "global", AGY_MODEL_SEGURIDAD: "propio" }, "", "seguridad")).toBe("propio");
-    expect(modeloExplicito({}, "AGY_MODEL_SEGURIDAD=de-env-local\n", "seguridad")).toBe("de-env-local");
-    expect(modeloExplicito({ AGY_MODEL_LOGICA: "x" }, "", "seguridad")).toBe("");
-  });
-
-  it("idsDeModelos toma la primera columna de `agy models` e ignora la cabecera", () => {
-    const salida = "Fetching available models...\ngemini-4-neon-medium\tGemini 4 Neon (Medium)\ngemini-4-hydrogen-medium\tGemini 4 Hydrogen (Medium)\n";
-    expect(idsDeModelos(salida)).toEqual(["gemini-4-neon-medium", "gemini-4-hydrogen-medium"]);
-  });
-
-  it("con Neon e Hydrogen disponibles ofrece los dos, Neon primero", () => {
-    const c = consultaSeguridad([HYDROGEN, NEON, "otro"]);
-    expect(c.opciones).toEqual([NEON, HYDROGEN]);
-    expect(c.aviso).toBe("");
-  });
-
-  it("sin Neon avisa de que no está y ofrece solo Hydrogen", () => {
-    const c = consultaSeguridad([HYDROGEN]);
-    expect(c.opciones).toEqual([HYDROGEN]);
-    expect(c.aviso).toMatch(/Neon no está/);
-  });
-
-  it("sin ninguno de los dos falla con un mensaje claro: no sustituye en silencio", () => {
-    expect(() => consultaSeguridad(["otro"])).toThrow(/ni Neon ni Hydrogen/);
-  });
-
-  it("elegirOpcion: número válido; con una sola opción, sí/s; lo demás es null", () => {
-    expect(elegirOpcion([NEON, HYDROGEN], "2")).toBe(HYDROGEN);
-    expect(elegirOpcion([NEON, HYDROGEN], " 1 ")).toBe(NEON);
-    expect(elegirOpcion([NEON, HYDROGEN], "3")).toBeNull();
-    expect(elegirOpcion([NEON, HYDROGEN], "")).toBeNull();
-    expect(elegirOpcion([HYDROGEN], "sí")).toBe(HYDROGEN);
-    expect(elegirOpcion([HYDROGEN], "s")).toBe(HYDROGEN);
-    expect(elegirOpcion([HYDROGEN], "no")).toBeNull();
-    expect(elegirOpcion([HYDROGEN], "")).toBeNull();
   });
 });

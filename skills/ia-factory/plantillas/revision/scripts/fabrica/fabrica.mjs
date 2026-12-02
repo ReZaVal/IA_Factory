@@ -22,7 +22,7 @@
 // bloqueante sin confirmar, cuota u otra tarea sin aprobar). Tras el visto bueno, --proponer
 // registra la evidencia en docs/evidencia/ (D15) y redacta los commits, sin ejecutarlos.
 // Salida: 0 APROBADO · 2 CAMBIOS REQUERIDOS · 3 BLOQUEADO o hace falta el usuario · 1 error.
-import { readFile, writeFile, mkdir, copyFile, rename, rm, readdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, copyFile, rename, rm, readdir, appendFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import path from "node:path";
@@ -134,9 +134,11 @@ export function argsClaude(agente, { tests, permitidos }) {
 export function resultadoClaude(salida) {
   try {
     const r = JSON.parse(salida);
-    return { texto: String(r.result ?? ""), costo: Number(r.total_cost_usd) || 0, error: Boolean(r.is_error) };
+    const denegaciones = (Array.isArray(r.permission_denials) ? r.permission_denials : [])
+      .map((d) => `${d.tool_name}: ${d.tool_input?.command ?? d.tool_input?.file_path ?? JSON.stringify(d.tool_input ?? {})}`);
+    return { texto: String(r.result ?? ""), costo: Number(r.total_cost_usd) || 0, error: Boolean(r.is_error), denegaciones };
   } catch {
-    return { texto: salida.trim(), costo: 0, error: false };
+    return { texto: salida.trim(), costo: 0, error: false, denegaciones: [] };
   }
 }
 
@@ -169,7 +171,7 @@ export const PROMPTS = {
   codigo: (t) => `Revisa ${t}: el diff es \`git diff HEAD\` más los archivos de \`git ls-files --others --exclude-standard\`. Escribe .revision/${t}/codigo.md. ${SIN_HUMANO}`,
   probar: (t) => `Deriva de specs/${t}.md los escenarios ejecutables y escríbelos en .revision/${t}/escenarios.json según tus instrucciones. No leas el código de la app ni los tests: el valor esperado sale solo de la spec. ${SIN_HUMANO}`,
   corregir: (t, tests, n) => `El aprobador pidió cambios en ${t} (ronda ${n}): corrige cada punto de .revision/${t}/ronda-${n}/veredicto.md (los informes de esa ronda están junto a él) contra specs/${t}.md, con TDD hasta que \`${tests}\` quede en verde. Escribe .revision/${t}/ronda-${n}/correcciones.md con una fila por punto: qué hiciste o por qué no lo corriges. ${SIN_HUMANO}`,
-  aprobar: (t, tests, n) => `Emite el veredicto de ${t} (ronda ${n} de ${RONDAS_REVISION}). ${n > 1 ? `Las rondas anteriores están en .revision/${t}/ronda-*/ (veredicto.md y correcciones.md): comprueba que lo pedido quedó corregido. ` : ""}La evidencia ejecutada está en .revision/${t}/evidencia/ (matriz.md) y los ataques y casos borde ejecutados, en evidencia/sondas.json: cítala y marca cada criterio «ejecutado» o «leído»; si alguno quedó «leído», dilo antes de la primera sección \`##\`, con su número. La memoria vigente del proyecto, con las decisiones aún sin commitear, está en .revision/${t}/memoria.md: esa es la que vale, no la del worktree. La vía está en .revision/${t}/via.md; la suite se corre con \`${tests}\`. Escribe .revision/${t}/veredicto.md empezando por la línea \`# Veredicto: APROBADO\`, \`# Veredicto: CAMBIOS REQUERIDOS\` o \`# Veredicto: BLOQUEADO\`. ${PROMPTS.juicio(t, tests)} ${SIN_HUMANO}`,
+  aprobar: (t, tests, n) => `Emite el veredicto de ${t} (ronda ${n} de ${RONDAS_REVISION}). ${n > 1 ? `Las rondas anteriores están en .revision/${t}/ronda-*/ (veredicto.md y correcciones.md): comprueba que lo pedido quedó corregido. ` : ""}La evidencia ejecutada está en .revision/${t}/evidencia/ (matriz.md) y los ataques y casos borde ejecutados, en evidencia/sondas.json: cítala y marca cada criterio «ejecutado» o «leído»; si alguno quedó «leído», dilo antes de la primera sección \`##\`, con su número. \`fabrica.md\` y \`corrida-*/\` son restos de corridas anteriores: no es material de la ronda, ignóralos. La memoria vigente del proyecto, con las decisiones aún sin commitear, está en .revision/${t}/memoria.md: esa es la que vale, no la del worktree. La vía está en .revision/${t}/via.md; la suite se corre con \`${tests}\`. Escribe .revision/${t}/veredicto.md empezando por la línea \`# Veredicto: APROBADO\`, \`# Veredicto: CAMBIOS REQUERIDOS\` o \`# Veredicto: BLOQUEADO\`. ${PROMPTS.juicio(t, tests)} ${SIN_HUMANO}`,
   juicio: (t, tests) => `Escribe también .revision/${t}/veredicto.juicio.json (JSON, sin texto alrededor) con: "hallazgos_confirmados" y "hallazgos_descartados" (listas de {"id","razon"}; el id es «<rol>-<n°>» de la tabla del informe, p. ej. «seguridad-2»; cada CRITICAL o HIGH de los informes va en una de las dos), "criterios" (lista de {"numero","modo":"ejecutado"|"leído","evidencia"}, uno por criterio de la matriz) y "tests" ({"comando":"${tests}","salida":<código de salida real>,"fecha":<ISO 8601>}). Un script lo valida contra dictamen.schema.json.`
 };
 
@@ -224,6 +226,7 @@ function falloDe(ctx, rol, mensaje) {
 async function agente(ctx, rol, prompt, entregable) {
   const r = await correr(ctx.cfg.claude, argsClaude(rol, ctx.cfg), { cwd: ctx.wt, entrada: prompt });
   const res = resultadoClaude(r.salida);
+  if (res.denegaciones.length) await appendFile(ctx.rel("denegaciones.md"), res.denegaciones.map((d) => `- ${rol}: ${d}\n`).join(""));
   if (r.codigo !== 0 || res.error) throw falloDe(ctx, rol, `${rol} falló (código ${r.codigo}): ${(res.texto || r.error).slice(0, 500)}`);
   if (entregable && !existsSync(path.join(ctx.wt, entregable))) throw new Error(`${rol} terminó sin dejar ${entregable}`);
   ctx.paso(rol, res.texto.split("\n")[0].slice(0, 160) || "ok", res.costo);
@@ -358,6 +361,15 @@ async function crearWorktree(tarea) {
   return wt;
 }
 
+/** L6: el `fabrica.md` de una corrida anterior (que pudo fallar) se aparta a `corrida-K/`; el aprobador no debe leerlo como material. */
+async function apartarFabricaAnterior(dir) {
+  const viejo = path.join(dir, "fabrica.md");
+  if (!existsSync(viejo)) return;
+  const k = (await readdir(dir)).filter((f) => /^corrida-\d+$/.test(f)).length + 1;
+  await mkdir(path.join(dir, `corrida-${k}`), { recursive: true });
+  await rename(viejo, path.join(dir, `corrida-${k}`, "fabrica.md"));
+}
+
 /** Deja listo `.revision/TX.Y/` y la spec de la tarea dentro del worktree `wt`. */
 async function prepararTarea(tarea, wt) {
   // La spec escrita en el repo principal sin commitear también vale (T1.5).
@@ -367,6 +379,7 @@ async function prepararTarea(tarea, wt) {
     await copyFile(path.join(ROOT, spec), path.join(wt, spec));
   }
   await mkdir(path.join(wt, ".revision", tarea), { recursive: true });
+  await apartarFabricaAnterior(path.join(wt, ".revision", tarea));
   // El worktree sale de HEAD: sin esto, una Dn recién tomada y sin commitear no llega a la ronda (L11).
   if (existsSync(path.join(ROOT, "memoria.md"))) await copyFile(path.join(ROOT, "memoria.md"), path.join(wt, ".revision", tarea, "memoria.md"));
 }

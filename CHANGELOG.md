@@ -1,9 +1,14 @@
 # Changelog
 
 ## 1.1.0 — en desarrollo
+- **`fabrica.md` viejo ya no confunde (`L6`):** al empezar una corrida, el `fabrica.md` anterior pasa a
+  `.revision/TX.Y/corrida-K/` y el aprobador sabe que `fabrica.md` y `corrida-*/` no son material de la ronda.
+  **Actualiza los proyectos ya instalados:** copia a mano `fabrica.mjs`.
+- **Denegaciones registradas (`L12`):** lo que `claude -p` niega a un agente queda en `.revision/TX.Y/denegaciones.md`
+  (rol y comando). Misma copia a mano de `fabrica.mjs`.
 - **Neon reemplaza a Argon (`D24`):** `agy` ya no ofrece Argon. `gemini.mjs` usa `gemini-4-neon-medium` en Seguridad y
-  en los roles sin modelo propio; la consulta de Seguridad (`D22`) ofrece Neon e Hydrogen. Si fijaste
-  `AGY_MODEL_SEGURIDAD` o `AGY_MODEL` con Argon, cámbialo. **Actualiza los proyectos ya instalados:** copia a mano `gemini.mjs`.
+  en los roles sin modelo propio, **sin preguntar** (se elimina la consulta de `D22`). Si fijaste `AGY_MODEL_SEGURIDAD`
+  o `AGY_MODEL` con Argon, cámbialo. **Actualiza los proyectos ya instalados:** copia a mano `gemini.mjs`.
 - **Auditor de spec con Hydrogen y informe inválido al usuario (`D23`, `L22`):** el rol `spec` usa Hydrogen por defecto.
   Si un revisor Gemini no entrega un informe válido tras sus intentos, `fabrica` sale al usuario (antes: error, salida 1)
   con cómo relanzar y `AGY_MODEL_<ROL>`. **Actualiza los proyectos ya instalados:** copia a mano `gemini.mjs` y `fabrica.mjs`.

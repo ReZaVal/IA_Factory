@@ -31,13 +31,9 @@ plan. Error detectado → `learn.md` antes de corregirlo.
   - Roles de ML e investigación con defectos sembrados (fuga de datos, cita
     inventada, DOI falso, cifra pegada a mano): sus corridas de prueba no midieron detección.
   - Evidencia de API (`T1.15`) con una API real; S-18 solo registra un servidor de prueba.
-- **Brecha de la Fase 2:** la plantilla `fabrica.yml` solo exige `tests`
-  (`radio` informa); no revisa dictámenes. El bloqueo por dictamen faltante o
-  alterado está en el gatekeeper (`integrar.mjs`), no en CI como pide el criterio
-  de salida. Falta que el dueño decida: llevarlo a CI o ajustar el criterio.
-- **Errores abiertos (`learn.md`):** `L21` (Argon ya no existe; Neon lo reemplaza, `D24`; antes Seguridad fallaba con el modelo por
-  defecto), `L6`, `L12`; `L9` mitigado. (`L20` ✅, S-44.)
-- **Del dueño:** `P1`, `P4`, `P5`. Sin registro revisado de visto bueno para la
+- **Brecha de la Fase 2:** cerrada (`D25`, S-61): el criterio de salida se ajustó a lo que hay (tests en CI, dictamen en el gatekeeper).
+- **Errores abiertos (`learn.md`):** `L12` (mitigado: ahora se registran las denegaciones); `L9` mitigado. `L21` y `L6` ✅ (S-61).
+- **Del dueño:** `P1`, `P4`, `P5` cerradas (`D25`). Sin registro revisado de visto bueno para la
   lista de rutas de núcleo (S-23) ni para la constitución de investigación (S-31).
 - **Próximos pasos:** medir los roles de ML e investigación
   (`docs/superpowers/spikes/roles-carriles/plan.md`): criterio aprobado y `medir.mjs` listo (S-45); control de DOI
@@ -73,7 +69,8 @@ FTD/SDD, worktree aislado y hasta 3 rondas) sin intervención humana, y
 ### Fase 2 — Gatekeeper determinista y auto-merge
 Criterio de salida: con 4/4 y bajo riesgo el cambio entra a `main` solo; con
 riesgo de núcleo se abre un PR; un dictamen faltante o alterado, o un test rojo,
-lo bloquea en CI aunque el agente diga lo contrario.
+lo bloquea aunque el agente diga lo contrario: el test rojo, en CI (`fabrica.yml`); el dictamen
+faltante o alterado, en el gatekeeper (`integrar.mjs`), antes de abrir el PR o integrar (`D25`).
 
 ### Fase 3 — Carril ML · Fase 4 — Investigación
 (La Fase 5, multimedia, se retiró: `D21`.)

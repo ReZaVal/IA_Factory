@@ -77,7 +77,9 @@ describe("PROMPTS del bucle de corrección", () => {
 
 describe("lectura de resultados", () => {
   it("resultadoClaude lee el JSON de claude -p y tolera texto plano", () => {
-    expect(resultadoClaude('{"result":"listo","total_cost_usd":0.42,"is_error":false}')).toEqual({ texto: "listo", costo: 0.42, error: false });
+    expect(resultadoClaude('{"result":"listo","total_cost_usd":0.42,"is_error":false}')).toEqual({ texto: "listo", costo: 0.42, error: false, denegaciones: [] });
+    expect(resultadoClaude(JSON.stringify({ result: "x", permission_denials: [{ tool_name: "Bash", tool_input: { command: "grep -rn a ." } }, { tool_name: "Write", tool_input: { file_path: "/x" } }] })).denegaciones)
+      .toEqual(["Bash: grep -rn a .", "Write: /x"]);
     expect(resultadoClaude("hola\n")).toEqual({ texto: "hola", costo: 0, error: false });
     expect(resultadoClaude('{"result":"x","is_error":true}').error).toBe(true);
   });
@@ -169,7 +171,7 @@ if (agente === "aprobador") {
   const malo = process.env.FAKE_JUICIO_MALO === "1" || (process.env.FAKE_JUICIO_MALO_UNA === "1" && !prompt.includes("fue rechazado"));
   escribir(".revision/" + t + "/veredicto.juicio.json", malo ? "{" : JSON.stringify({ hallazgos_confirmados: [], hallazgos_descartados: [], criterios: [{ numero: 1, modo: "ejecutado", evidencia: "matriz.md" }], tests: { comando: "npm test", salida: 0, fecha: "2026-11-09T00:00:00Z" } }));
 }
-process.stdout.write(JSON.stringify({ result: agente + " listo", total_cost_usd: 0.01, is_error: false }));
+process.stdout.write(JSON.stringify({ result: agente + " listo", total_cost_usd: 0.01, is_error: false, ...(process.env.FAKE_DENEGA === agente ? { permission_denials: [{ tool_name: "Bash", tool_input: { command: "grep -rn foo src/" } }] } : {}) }));
 `;
 
 // gemini.mjs simulado: conserva los exports del real y escribe el informe sin red.
@@ -627,6 +629,25 @@ describe("fabrica TX.Y: pipeline completo", () => {
     writeFileSync(path.join(repo, "memoria.md"), "nueva\n");
     fabrica(["T9.1", "--solo-revision"]);
     expect(readFileSync(path.join(wt(), ".revision/T9.1/memoria.md"), "utf8")).toBe("nueva\n");
+  });
+
+  it("L12: lo que claude -p le niega a un agente queda en denegaciones.md, con rol y comando", () => {
+    montarRepo();
+    expect(fabrica(["T9.1"], { FAKE_DENEGA: "aprobador" }).codigo).toBe(SALIDA.APROBADO);
+    expect(readFileSync(path.join(wt(), ".revision/T9.1/denegaciones.md"), "utf8")).toMatch(/aprobador.*Bash: grep -rn foo src\//);
+  });
+
+  it("L6: el fabrica.md de la corrida anterior se aparta a corrida-K/ y el aprobador sabe que no es material", () => {
+    montarRepo();
+    fabrica(["T9.1"]);
+    const dir = path.join(wt(), ".revision/T9.1");
+    writeFileSync(path.join(dir, "fabrica.md"), "CORRIDA VIEJA: 1 HIGH sin informe\n");
+    fabrica(["T9.1", "--solo-revision"]);
+    expect(readFileSync(path.join(dir, "corrida-1/fabrica.md"), "utf8")).toMatch(/CORRIDA VIEJA/);
+    expect(readFileSync(path.join(dir, "fabrica.md"), "utf8")).not.toMatch(/CORRIDA VIEJA/);
+    fabrica(["T9.1", "--solo-revision"]);
+    expect(existsSync(path.join(dir, "corrida-2/fabrica.md"))).toBe(true);
+    expect(llamadas().filter((l) => l.agente === "aprobador").at(-1).prompt).toMatch(/fabrica\.md.*no es material/);
   });
 
   it("las sondas de Seguridad corren antes del aprobador y llegan a la evidencia (D16)", () => {

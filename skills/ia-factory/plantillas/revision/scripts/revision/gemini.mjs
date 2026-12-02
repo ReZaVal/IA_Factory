@@ -14,7 +14,6 @@ import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { setTimeout as sleep } from "node:timers/promises";
-import { createInterface } from "node:readline/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { filaBacklog, precheckSpec, tablaChequeos, buildSpecPrompt } from "./spec.mjs";
@@ -49,7 +48,7 @@ const MAX_ESPERA_MS = 90_000;
 const INTENTOS_INFORME = 2;
 const MOTORES = ["agy", "api"];
 const MODELO_AGY = "gemini-4-neon-medium";
-/** Modelo `agy` por rol (D20, medición T2.7): Neon en Seguridad; Hydrogen en Lógica (Argon ya no existe en `agy`, D24). `spec` usa Hydrogen (D23, TK-004). Roles sin entrada usan MODELO_AGY. */
+/** Modelo `agy` por rol (D20, D23, D24): Neon en Seguridad, Hydrogen en Lógica y spec. Roles sin entrada usan MODELO_AGY. */
 const NEON = "gemini-4-neon-medium";
 const HYDROGEN = "gemini-4-hydrogen-medium";
 const MODELO_AGY_POR_ROL = { seguridad: NEON, logica: HYDROGEN, spec: HYDROGEN };
@@ -122,66 +121,6 @@ export function loadConfig(env, dotenvText, rol = "") {
       ? (rol && valor(`AGY_MODEL_${rol.toUpperCase()}`)) || valor("AGY_MODEL") || MODELO_AGY_POR_ROL[rol] || MODELO_AGY
       : valor("GEMINI_MODEL")
   };
-}
-
-/**
- * Modelo que el dueño fijó para el rol (`AGY_MODEL_<ROL>` > `AGY_MODEL`, entorno o `.env.local`); vacío si no eligió.
- * @param {Record<string, string | undefined>} env
- * @param {string} dotenvText
- * @param {string} rol
- */
-export function modeloExplicito(env, dotenvText, rol) {
-  const file = parseDotenv(dotenvText);
-  const valor = (k) => env[k] || file[k] || "";
-  return (rol && valor(`AGY_MODEL_${rol.toUpperCase()}`)) || valor("AGY_MODEL");
-}
-
-/** Ids de la salida de `agy models`: primera columna de cada línea con modelo; la cabecera no cuenta. @param {string} salida */
-export function idsDeModelos(salida) {
-  return salida.split("\n").map((l) => l.split("\t")[0].trim()).filter((id) => /^[\w.-]+$/.test(id) && id.includes("-"));
-}
-
-/**
- * D22: Seguridad no cae en un modelo por defecto sin que el dueño lo sepa. Ofrece Neon (preferido) e
- * Hydrogen (relevo); si Neon no está, lo dice. Nunca sustituye por otro modelo.
- * @param {string[]} disponibles ids de `agy models`
- * @returns {{ opciones: string[], aviso: string }}
- */
-export function consultaSeguridad(disponibles) {
-  const opciones = [NEON, HYDROGEN].filter((m) => disponibles.includes(m));
-  if (!opciones.length) throw new Error(`Seguridad: ni Neon ni Hydrogen están en \`agy models\` (D22); elige otro modelo con AGY_MODEL_SEGURIDAD y consúltalo con el dueño`);
-  return { opciones, aviso: opciones.includes(NEON) ? "" : "Neon no está en `agy models`." };
-}
-
-/** Respuesta a la consulta: número de opción, o sí/s si solo hay una; null si no vale. @param {string[]} opciones @param {string} respuesta */
-export function elegirOpcion(opciones, respuesta) {
-  const r = respuesta.trim().toLowerCase();
-  if (opciones.length === 1) return ["s", "si", "sí"].includes(r) ? opciones[0] : null;
-  return opciones[Number(r) - 1] ?? null;
-}
-
-/** Texto de la consulta, también el del error cuando no hay terminal. */
-function textoConsulta({ opciones, aviso }) {
-  const lineas = opciones.length === 1 ? [`¿Usar ${opciones[0]} (relevo, D22)? [s/N]`] : opciones.map((o, i) => `  ${i + 1}) ${o}`);
-  return [`Seguridad: elige el modelo revisor${aviso ? ` (${aviso})` : ""}.`, ...lineas].join("\n");
-}
-
-/** Pregunta al dueño; sin terminal falla y dice cómo fijar la elección (la fábrica no tiene terminal). */
-async function consultarSeguridad(consulta) {
-  const texto = textoConsulta(consulta);
-  if (!process.stdin.isTTY || !process.stderr.isTTY) {
-    throw new Error(`${texto}\nSin terminal para preguntar: define ${consulta.opciones.map((o) => `AGY_MODEL_SEGURIDAD=${o}`).join(" o ")} en el entorno o en .env.local tras consultarlo con el dueño (D22).`);
-  }
-  const rl = createInterface({ input: process.stdin, output: process.stderr });
-  try {
-    for (let intento = 0; intento < 3; intento++) {
-      const modelo = elegirOpcion(consulta.opciones, await rl.question(`${texto}\n> `));
-      if (modelo) return modelo;
-    }
-  } finally {
-    rl.close();
-  }
-  throw new Error("Seguridad: sin una elección válida; no se revisa con un modelo no confirmado (D22)");
 }
 
 /** @param {{ tarea: string, spec: string, diff: string, matriz?: string, material?: string }} ctx */
@@ -453,9 +392,6 @@ async function main() {
   if (args.modelos) {
     process.stdout.write(`${(await listModels(cfg)).join("\n")}\n`);
     return;
-  }
-  if (cfg.motor === "agy" && args.rol === "seguridad" && !modeloExplicito(process.env, existsSync(dotenvPath) ? await readFile(dotenvPath, "utf8") : "", args.rol)) {
-    cfg.model = await consultarSeguridad(consultaSeguridad(idsDeModelos((await listModels(cfg)).join("\n"))));
   }
   if (!cfg.model) throw new Error("Falta GEMINI_MODEL (lista los disponibles con --modelos; ver revision.md ## 6)");
 
