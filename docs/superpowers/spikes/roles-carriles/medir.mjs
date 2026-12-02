@@ -60,7 +60,7 @@ const sh = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: "utf8", 
 export function prepararRepo(carril, dir) {
   const config = CARRILES[carril];
   sh("git", ["init", "-q", "-b", "main"], dir);
-  sh(path.join(REPO, "instalar.sh"), [dir, "--carril", carril], REPO);
+  sh(path.join(REPO, "instalar.sh"), [dir, "--carril", carril, ...(carril === "investigacion" ? ["--c14", "Fixture de medición: sin regla propia."] : [])], REPO);
   cpSync(path.join(AQUI, carril, "base"), dir, { recursive: true });
   writeFileSync(path.join(dir, "scripts/revision/roles/_contexto.md"), config.contexto);
   const constitucion = path.join(dir, `constitucion-${carril}.md`);

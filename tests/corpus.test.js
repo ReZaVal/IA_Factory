@@ -91,7 +91,7 @@ describe("plantilla y convenciones", () => {
   });
   it("instalar.sh --carril investigacion instala corpus y validador", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "inv-"));
-    execFileSync(path.join(RAIZ, "instalar.sh"), [dir, "--carril", "investigacion"], { encoding: "utf8" });
+    execFileSync(path.join(RAIZ, "instalar.sh"), [dir, "--carril", "investigacion", "--c14", "regla de prueba"], { encoding: "utf8" });
     for (const f of ["research/corpus/README.md", "research/corpus/_plantilla.md", "scripts/investigacion/corpus.mjs"])
       expect(existsSync(path.join(dir, f))).toBe(true);
     rmSync(dir, { recursive: true, force: true });

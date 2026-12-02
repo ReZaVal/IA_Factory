@@ -4,19 +4,22 @@
 # Uso: ./instalar.sh <ruta-del-proyecto> [--carril <software|ml|investigacion>] [--con-revision]
 #   --carril <c>    módulo de revisión + lo propio del carril (roles, herramientas,
 #                   constitucion-<c>.md); carriles en skills/ia-factory/carriles/
+#   --c14 <texto>   (investigacion) regla propia del dominio; obligatoria, o se pregunta en terminal
 #   --con-revision  igual que --carril software (compatibilidad con 1.0)
 set -euo pipefail
 
-uso="Uso: ./instalar.sh <ruta-del-proyecto> [--carril <software|ml|investigacion>] [--con-revision]"
+uso="Uso: ./instalar.sh <ruta-del-proyecto> [--carril <software|ml|investigacion>] [--con-revision] [--c14 <texto>]"
 destino="${1:?$uso}"
 shift
 skill="$(cd "$(dirname "$0")" && pwd)/skills/ia-factory"
 origen="$skill/plantillas"
 carril=""
+c14=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --con-revision) carril="software" ;;
     --carril) carril="${2:?$uso}"; shift ;;
+    --c14) c14="${2?$uso}"; shift ;;
     *) echo "Error: opción desconocida $1" >&2; exit 1 ;;
   esac
   shift
@@ -25,6 +28,16 @@ done
 if [ -n "$carril" ] && { [[ ! "$carril" =~ ^[a-z0-9-]+$ ]] || [ ! -d "$skill/carriles/$carril" ]; }; then
   echo "Error: carril desconocido \"$carril\"; disponibles: $(ls "$skill/carriles" | tr '\n' ' ')" >&2
   exit 1
+fi
+# Carril investigación: C14 (regla propia del dominio) no se instala vacía (D26).
+if [ "$carril" = "investigacion" ] && [ ! -f "$destino/constitucion-investigacion.md" ]; then
+  if [ -z "${c14//[[:space:]]/}" ] && [ -t 0 ]; then
+    read -r -p "C14 — regla propia del dominio (p. ej. norma de la revista objetivo o comité de ética): " c14
+  fi
+  if [ -z "${c14//[[:space:]]/}" ] || [[ "$c14" =~ ^\<.*\>$ ]]; then
+    echo "Error: el carril investigacion necesita C14 (la regla del dominio que un revisor externo no podría adivinar): pásala con --c14 \"<texto>\"." >&2
+    exit 1
+  fi
 fi
 copiados=0
 omitidos=0
@@ -74,6 +87,12 @@ if [ -n "$carril" ]; then
   copiar_arbol "$origen/revision"
   echo "Carril $carril"
   copiar "$skill/carriles/$carril/constitucion-$carril.md" "constitucion-$carril.md"
+  if [ "$carril" = "investigacion" ] && [ -n "$c14" ] && grep -q '<regla del dominio' "$destino/constitucion-investigacion.md"; then
+    C14="$c14" node -e '
+      const fs = require("fs"); const f = process.argv[1];
+      fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(/<regla del dominio[^>]*>/, () => process.env.C14.trim()));
+    ' "$destino/constitucion-investigacion.md"
+  fi
   [ ! -d "$skill/carriles/$carril/revision" ] || copiar_arbol "$skill/carriles/$carril/revision"
   [ ! -d "$skill/carriles/$carril/proyecto" ] || copiar_arbol "$skill/carriles/$carril/proyecto"
   [ "$carril" != "ml" ] || copiar "$origen/dominio-datos.md" "dominio-datos.md"

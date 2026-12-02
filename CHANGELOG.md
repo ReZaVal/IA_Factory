@@ -2,6 +2,8 @@
 
 ## 1.1.0 — en desarrollo
 - **Constitución de investigación aprobada (`D26`):** estilo de cita por defecto APA 7; `C14` se decide al instalar el carril.
+  **`instalar.sh --carril investigacion` exige `--c14 "<texto>"`** (o lo pregunta en terminal) y escribe la regla en
+  `constitucion-investigacion.md`; sin ella no instala.
 - **`fabrica.md` viejo ya no confunde (`L6`):** al empezar una corrida, el `fabrica.md` anterior pasa a
   `.revision/TX.Y/corrida-K/` y el aprobador sabe que `fabrica.md` y `corrida-*/` no son material de la ronda.
   **Actualiza los proyectos ya instalados:** copia a mano `fabrica.mjs`.

@@ -35,7 +35,7 @@ describe("roles investigación (T4.4)", () => {
 
   it("--carril investigacion instala los roles en roles/investigacion/ sin pisar los comunes", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "inv-"));
-    execFileSync(path.join(RAIZ, "instalar.sh"), [dir, "--carril", "investigacion"], { encoding: "utf8" });
+    execFileSync(path.join(RAIZ, "instalar.sh"), [dir, "--carril", "investigacion", "--c14", "regla de prueba"], { encoding: "utf8" });
     for (const r of ["seguridad", "logica"]) expect(existsSync(path.join(dir, `scripts/revision/roles/investigacion/${r}.md`))).toBe(true);
     expect(existsSync(path.join(dir, "scripts/revision/roles/logica.md"))).toBe(false);
     expect(existsSync(path.join(dir, "scripts/revision/gemini.mjs"))).toBe(true);

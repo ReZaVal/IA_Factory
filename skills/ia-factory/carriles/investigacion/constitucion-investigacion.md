@@ -60,5 +60,5 @@ exija IEEE lo cambia aquí y lo registra como `Dn`).
   versionados; se leen del entorno o de un archivo ignorado por git.
 
 ## 5. Propias del proyecto
-- **C14** — (se decide al instalar, `D26`: `instalar.sh` no la deja vacía en un proyecto real) <regla del dominio que un revisor externo no podría adivinar, p. ej.
+- **C14** — <regla del dominio que un revisor externo no podría adivinar, p. ej.
   la norma de la revista objetivo o el comité de ética que aplica.>

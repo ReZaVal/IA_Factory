@@ -42,6 +42,7 @@ Gemini CLI, etc.):
 ./instalar.sh /ruta/al/proyecto                 # solo el harness
 ./instalar.sh /ruta/al/proyecto --carril software  # + módulo de revisión del carril software
 ./instalar.sh /ruta/al/proyecto --con-revision     # alias de 1.0 de --carril software
+./instalar.sh /ruta/al/proyecto --carril investigacion --c14 "<regla propia del dominio>"  # C14 es obligatoria (D26)
 ```
 No sobrescribe nada que ya exista.
 

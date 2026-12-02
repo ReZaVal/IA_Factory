@@ -437,6 +437,7 @@ Esquema formal: `skills/ia-factory/plantillas/revision/scripts/revision/dictamen
   constitución de investigación (`C1`-`C14`). Estilo de cita por defecto: **APA 7**. (3) `C14` (regla propia del
   dominio) se decide al instalar el carril en cada proyecto, no en la plantilla.
 - **Razón:** la lista y las reglas ya se ejercitaron (`T1.1` de Investigación aprobada con `C2`, `C3`, `C4`, `C7`, `C10`, `C12`).
+- **Instalación (S-62):** `instalar.sh --carril investigacion` exige `--c14 <texto>` (pregunta en terminal si falta; sin terminal falla antes de copiar) y reemplaza el hueco de `C14`.
 - **Alternativas rechazadas:** acotar el patrón de acceso (`auth|session|token…`) para evitar falsos positivos; IEEE por defecto.
 - **Impacto:** `constitucion-investigacion.md` (estilo APA 7, nota de `C14`). Rutas de núcleo de ML/investigación: por `nucleo.json`.
 

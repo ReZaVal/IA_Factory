@@ -33,11 +33,40 @@ describe("carril investigacion — constitución (T4.1)", () => {
   });
 });
 
-describe("instalar.sh --carril investigacion (T4.1)", () => {
-  it("copia constitucion-investigacion.md", () => {
+describe("instalar.sh --carril investigacion (T4.1, D26)", () => {
+  const C14 = "La revista objetivo exige preregistro en OSF.";
+  const instalar = (dir, ...extra) => execFileSync(INSTALAR, [dir, "--carril", "investigacion", ...extra], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+
+  it("copia constitucion-investigacion.md con C14 escrita", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "inv-"));
-    execFileSync(INSTALAR, [dir, "--carril", "investigacion"], { encoding: "utf8" });
-    expect(existsSync(path.join(dir, "constitucion-investigacion.md"))).toBe(true);
+    instalar(dir, "--c14", C14);
+    const texto = readFileSync(path.join(dir, "constitucion-investigacion.md"), "utf8");
+    expect(texto).toContain(`- **C14** — ${C14}`);
+    expect(texto).not.toMatch(/<regla del dominio/);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("sin --c14 y sin terminal falla antes de copiar nada", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "inv-"));
+    let error;
+    try { instalar(dir); } catch (e) { error = e; }
+    expect(error?.status).toBe(1);
+    expect(String(error?.stderr)).toMatch(/C14/);
+    expect(existsSync(path.join(dir, "constitucion-investigacion.md"))).toBe(false);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("rechaza un --c14 vacío o que sigue siendo un hueco", () => {
+    for (const valor of ["", "   ", "<regla del dominio>"]) {
+      const dir = mkdtempSync(path.join(tmpdir(), "inv-"));
+      expect(() => instalar(dir, "--c14", valor)).toThrow();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("los otros carriles no piden --c14", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "inv-"));
+    execFileSync(INSTALAR, [dir, "--carril", "ml"], { encoding: "utf8" });
     rmSync(dir, { recursive: true, force: true });
   });
 });

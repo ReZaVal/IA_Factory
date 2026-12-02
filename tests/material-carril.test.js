@@ -34,7 +34,7 @@ function proyecto(carril, base = {}) {
   mkdirSync(repo);
   const git = (...args) => execFileSync("git", args, { cwd: repo, env: { ...process.env, ...ENV_GIT } });
   git("init", "--quiet", "-b", "main");
-  execFileSync(path.resolve(import.meta.dirname, "../instalar.sh"), [repo, "--carril", carril], { encoding: "utf8" });
+  execFileSync(path.resolve(import.meta.dirname, "../instalar.sh"), [repo, "--carril", carril, ...(carril === "investigacion" ? ["--c14", "regla de prueba"] : [])], { encoding: "utf8" });
   for (const [rel, texto] of Object.entries(base)) escribir(rel, texto);
   escribir("src/a.txt", "original\n");
   git("add", ".");
