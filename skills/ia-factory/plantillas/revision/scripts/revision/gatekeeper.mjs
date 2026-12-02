@@ -3,21 +3,35 @@
 // agente, si la tarea puede mezclarse sola, va a PR o se rechaza. Revalida todo desde los archivos:
 // cada dictamen contra su informe (hash), el del aprobador contra los de los revisores, y vuelve a
 // correr la suite (el campo `tests` del aprobador no cuenta).
-// Uso: node scripts/revision/gatekeeper.mjs --tarea TX.Y --ronda N [--tests "<cmd>"] [--radio bajo|nucleo] [--base REF] [--automerge] [--raiz <carpeta>]
+// Uso: node scripts/revision/gatekeeper.mjs --tarea TX.Y --ronda N [--tests "<cmd>"; por defecto FABRICA_TESTS, luego `npm test`] [--radio bajo|nucleo] [--base REF] [--automerge] [--raiz <carpeta>]
 //   --radio: fuerza el radio (pruebas); sin él lo calcula radio.mjs contra --base (o la de via.md, o HEAD)
 //   y, si no puede, asume `nucleo`.
 //   --base REF: contra qué se compara el diff para el radio.
 //   --automerge o FABRICA_AUTOMERGE=1: el proyecto activó el auto-merge (D18); si no, nunca MERGE.
 // Escribe .revision/TX.Y/gatekeeper.json. Salida: 0 MERGE o PR · 2 RECHAZADO · 1 error.
 import { readFile, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { radioDe } from "./radio.mjs";
+import { parseDotenv } from "./gemini.mjs";
 import { validar, textoDictamen, dictamenDeRevisor, dictamenDeAprobador, ESQUEMA } from "./dictamen.mjs";
 
 const leer = (ruta) => readFile(ruta, "utf8").catch(() => null);
+
+/**
+ * Comando de la suite del proyecto (L23): `FABRICA_TESTS` del entorno o de `<raiz>/.env.local`, como en la fábrica.
+ * Sin él, `evaluar` cae en `npm test`, que no existe en los carriles ML e investigación.
+ * @param {string} raiz
+ * @param {Record<string, string | undefined>} [env]
+ * @returns {string | undefined}
+ */
+export function comandoDeTests(raiz, env = process.env) {
+  if (env.FABRICA_TESTS) return env.FABRICA_TESTS;
+  const ruta = path.join(raiz, ".env.local");
+  return (existsSync(ruta) && parseDotenv(readFileSync(ruta, "utf8")).FABRICA_TESTS) || undefined;
+}
 
 /** Vía y revisores que corrieron, según via.md. @param {string|null} via */
 export function leerVia(via) {
@@ -77,7 +91,7 @@ export function correrSuite(comando, raiz) {
  *   correrTests?: (comando: string, raiz: string) => { salida: number, resumen: string } }} a
  * @returns {Promise<{ tarea: string, ronda: number, resultado: "MERGE"|"PR"|"RECHAZADO", radio: "bajo"|"nucleo", motivos: string[] }>}
  */
-export async function evaluar({ raiz, tarea, ronda, tests = "npm test", radio, base, automerge = false, correrTests = correrSuite, calcularRadio = radioDe }) {
+export async function evaluar({ raiz, tarea, ronda, tests = comandoDeTests(raiz) ?? "npm test", radio, base, automerge = false, correrTests = correrSuite, calcularRadio = radioDe }) {
   const dir = path.join(raiz, ".revision", tarea);
   const viaTexto = await leer(path.join(dir, "via.md"));
   const calculado = radio ? null : calcularRadio(raiz, base ?? viaTexto?.match(/<!--\s*base:\s*(\S+)\s*-->/)?.[1] ?? "HEAD");

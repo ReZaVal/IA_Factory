@@ -32,7 +32,7 @@ regla que dejaron. Las decisiones van a `memoria.md`.
 ## 2. Log de errores
 
 ### L23 — El gatekeeper corre `npm test` en cualquier carril y el paso manual de `fabrica.md` no pasa `--tests`
-- **Estado:** 🔴 Abierto (S-54)
+- **Estado:** ✅ Resuelto (S-55)
 - **Síntoma:** ML `T1.1` APROBADO; el `--dry-run` que sugiere `fabrica.md` terminó en `RECHAZADO: la suite (npm test)
   salió con 38: npm error enoent`. El repo de ML es Python y no tiene `package.json`. Con `--base main --tests "python3 -m
   pytest -q"` el dry-run da `SIMULADO: haría: subir fabrica/T1.1, abrir PR para el humano`.
@@ -41,8 +41,11 @@ regla que dejaron. Las decisiones van a `memoria.md`.
   escribe `fabrica.mjs` no incluye `--tests`.
 - **Impacto:** en los carriles ML e investigación el paso final de integración falla aunque la fábrica apruebe. También
   imprime un `fatal` por `origin/main` si el repo no tiene remoto.
-- **Solución:** pendiente; el dueño decide el alcance. Propuesta: leer `FABRICA_TESTS` (entorno o `.env.local`) en
-  `integrar.mjs`/`gatekeeper.mjs` y que el paso manual de `fabrica.md` lo pase. Con test primero.
+- **Solución (S-55):** `comandoDeTests(raiz)` en `gatekeeper.mjs`: `FABRICA_TESTS` del entorno o de `<raiz>/.env.local`, y solo
+  si falta `npm test`; `integrar.mjs` lo hereda por `evaluar`. Con test primero (3 rojos → verde, +1 de `evaluar`). Verificado en
+  el worktree de ML: el dry-run sin `--tests` da `SIMULADO`. No se tocó el texto de `fabrica.md`: ya no hace falta. El `fatal`
+  por `origin/main` sin remoto sigue saliendo (ruido, no cambia el resultado). **Regla:** todo script que corre la suite del
+  proyecto lee `FABRICA_TESTS`; `npm test` es solo el último recurso.
 
 ### L22 — El auditor de spec con Hydrogen incumplió el contrato de evidencia y la tarea terminó en error
 - **Estado:** 🔴 Abierto (S-53)

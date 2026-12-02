@@ -1,6 +1,10 @@
 # Changelog
 
 ## 1.1.0 — en desarrollo
+- **El gatekeeper usa la suite del proyecto (`L23`):** `gatekeeper.mjs` e `integrar.mjs` corrían `npm test` siempre y
+  rechazaban tareas aprobadas de los carriles ML e investigación. Ahora, sin `--tests`, leen `FABRICA_TESTS` del entorno o
+  de `.env.local` (como la fábrica) y solo si falta caen en `npm test`. **Actualiza los proyectos ya instalados:** copia a
+  mano `gatekeeper.mjs`.
 - **Seguridad pregunta el modelo (`D22`, `L21`):** `agy` dejó de ofrecer Argon. Sin `AGY_MODEL_SEGURIDAD` (ni
   `AGY_MODEL`), `gemini.mjs seguridad` ya no usa un modelo por defecto: lee `agy models` y pregunta entre Argon e
   Hydrogen (si Argon no está, lo avisa y pide confirmar Hydrogen). Sin terminal, como en `fabrica.mjs`, falla antes de

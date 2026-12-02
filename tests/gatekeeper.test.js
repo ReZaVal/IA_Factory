@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { emitirRevisor, emitirAprobador } from "../skills/ia-factory/plantillas/revision/scripts/revision/dictamen.mjs";
-import { evaluar, leerVia } from "../skills/ia-factory/plantillas/revision/scripts/revision/gatekeeper.mjs";
+import { evaluar, leerVia, comandoDeTests } from "../skills/ia-factory/plantillas/revision/scripts/revision/gatekeeper.mjs";
 
 const CONTRATO = "\n## Qué verifiqué\n- Leí el diff\n\n## Evidencia\n`evidencia/matriz.md`\n\n## Qué supuse\nNinguno\n\n## Qué no pude verificar\nNada\n";
 const SIN = `## Veredicto: SIN BLOQUEANTES\n\n## Hallazgos\n| # | Severidad | Archivo:línea | Hallazgo | Corrección sugerida |\n|---|---|---|---|---|\n| — | — | — | Sin hallazgos | — |\n${CONTRATO}`;
@@ -185,5 +185,57 @@ describe("gatekeeper CLI", () => {
     expect(correr("--radio", "medio").status).toBe(1);
     expect(spawnSync(process.execPath, [cli], { encoding: "utf8" }).status).toBe(1);
     expect(existsSync(path.join(dir, "gatekeeper.json"))).toBe(true);
+  });
+});
+
+describe("comando de la suite (L23): el gatekeeper usa FABRICA_TESTS del proyecto, no siempre `npm test`", () => {
+  it("el entorno gana; si falta, .env.local de la raíz (con o sin comillas); si no hay nada, undefined", () => {
+    writeFileSync(path.join(raiz, ".env.local"), 'FABRICA_TESTS="python3 -m pytest -q"\nAGY_MODEL=x\n');
+    expect(comandoDeTests(raiz, { FABRICA_TESTS: "make test" })).toBe("make test");
+    expect(comandoDeTests(raiz, {})).toBe("python3 -m pytest -q");
+    rmSync(path.join(raiz, ".env.local"));
+    expect(comandoDeTests(raiz, {})).toBeUndefined();
+  });
+
+  it("una línea vacía en .env.local no cuenta como comando", () => {
+    writeFileSync(path.join(raiz, ".env.local"), "FABRICA_TESTS=\n");
+    expect(comandoDeTests(raiz, {})).toBeUndefined();
+  });
+
+  const cli = path.resolve("skills/ia-factory/plantillas/revision/scripts/revision/gatekeeper.mjs");
+  const correr = (env, ...a) => spawnSync(process.execPath, [cli, "--tarea", "T9.1", "--ronda", "1", "--raiz", raiz, "--radio", "bajo", ...a], { encoding: "utf8", env: { ...process.env, FABRICA_TESTS: "", ...env } });
+
+  it("CLI sin --tests corre el comando de .env.local: rojo → RECHAZADO con ese comando, verde → pasa", async () => {
+    await ronda();
+    writeFileSync(path.join(raiz, ".env.local"), "FABRICA_TESTS=node -e process.exit(3)\n");
+    const rojoCli = correr({});
+    expect(rojoCli.status).toBe(2);
+    expect(rojoCli.stdout).toMatch(/node -e process\.exit\(3\)/);
+    writeFileSync(path.join(raiz, ".env.local"), "FABRICA_TESTS=node -e 0\n");
+    expect(correr({}).status).toBe(0);
+  });
+
+  it("--tests explícito manda sobre FABRICA_TESTS", async () => {
+    await ronda();
+    writeFileSync(path.join(raiz, ".env.local"), "FABRICA_TESTS=node -e process.exit(3)\n");
+    expect(correr({}, "--tests", "node -e 0").status).toBe(0);
+  });
+});
+
+describe("evaluar sin `tests` (L23)", () => {
+  it("usa FABRICA_TESTS de .env.local de la raíz y, sin él, npm test", async () => {
+    await ronda();
+    const visto = [];
+    const espia = (comando) => { visto.push(comando); return { salida: 0, resumen: "ok" }; };
+    const antes = process.env.FABRICA_TESTS;
+    delete process.env.FABRICA_TESTS;
+    try {
+      await evaluar(base({ correrTests: espia }));
+      writeFileSync(path.join(raiz, ".env.local"), "FABRICA_TESTS=python3 -m pytest -q\n");
+      await evaluar(base({ correrTests: espia }));
+    } finally {
+      if (antes !== undefined) process.env.FABRICA_TESTS = antes;
+    }
+    expect(visto).toEqual(["npm test", "python3 -m pytest -q"]);
   });
 });
