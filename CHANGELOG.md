@@ -1,6 +1,9 @@
 # Changelog
 
 ## 1.1.0 — en desarrollo
+- **Título del PR de la fábrica (`L24`):** `integrar.mjs` tomaba como título la nota en cita de la vía FTD
+  (`> **Vía FTD**…`). Ahora salta citas, encabezados y comentarios y corta en límite de palabra con «…». **Actualiza los
+  proyectos ya instalados:** copia a mano `integrar.mjs`.
 - **El gatekeeper usa la suite del proyecto (`L23`):** `gatekeeper.mjs` e `integrar.mjs` corrían `npm test` siempre y
   rechazaban tareas aprobadas de los carriles ML e investigación. Ahora, sin `--tests`, leen `FABRICA_TESTS` del entorno o
   de `.env.local` (como la fábrica) y solo si falta caen en `npm test`. **Actualiza los proyectos ya instalados:** copia a

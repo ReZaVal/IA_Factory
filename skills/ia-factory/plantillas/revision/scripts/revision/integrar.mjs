@@ -31,7 +31,19 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const RAMAS_PROHIBIDAS = /^(main|master|develop|HEAD)$/;
 
 /** Título del PR: «TX.Y: …» con la primera línea del veredicto, o solo la tarea. */
-export const tituloPr = (tarea, veredicto) => `${tarea}: ${veredicto.split("\n").find((l) => l.trim() && !l.startsWith("#") && !l.startsWith("<!--"))?.trim().slice(0, 70) || "cambio revisado por la fábrica"}`;
+const MAX_TITULO = 70;
+/** Recorta en límite de palabra y marca el corte con «…»; un texto corto queda igual. */
+const recortar = (texto) => {
+  if (texto.length <= MAX_TITULO) return texto;
+  const corte = texto.slice(0, MAX_TITULO);
+  return `${corte.slice(0, Math.max(corte.lastIndexOf(" "), 1)).replace(/[\s;,:]+$/, "")}…`;
+};
+
+/** Título del PR: primera línea con contenido del veredicto. Salta encabezados, comentarios y citas (`>`, la nota de la vía FTD, L24). */
+export const tituloPr = (tarea, veredicto) => {
+  const linea = veredicto.split("\n").map((l) => l.trim()).find((l) => l && !/^(#|>|<!--)/.test(l));
+  return `${tarea}: ${linea ? recortar(linea) : "cambio revisado por la fábrica"}`;
+};
 
 export function cuerpoPr({ tarea, ronda, veredicto, gate }) {
   return [

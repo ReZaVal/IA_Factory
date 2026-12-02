@@ -152,6 +152,27 @@ describe("textos del PR", () => {
     expect(tituloPr("T9.1", "# Veredicto: APROBADO\n\nTodo cumple la spec.\n")).toBe("T9.1: Todo cumple la spec.");
     expect(tituloPr("T9.1", "")).toMatch(/^T9\.1: /);
   });
+  it("L24: salta las citas (la nota de la vía FTD) y toma la primera línea con contenido", () => {
+    const veredicto = "# Veredicto: APROBADO\n\n> **Vía FTD**: `logica` no corre por diseño (`via.md`).\n> Una FTD nunca habilita merge automático.\n\nRonda 1 de 3. Los 10 criterios están ejecutados.\n";
+    expect(tituloPr("T1.1", veredicto)).toBe("T1.1: Ronda 1 de 3. Los 10 criterios están ejecutados.");
+  });
+  it("L24: si solo hay citas, comentarios y encabezados, usa el título genérico", () => {
+    expect(tituloPr("T9.1", "# Veredicto: APROBADO\n\n> solo una nota\n<!-- x -->\n")).toBe("T9.1: cambio revisado por la fábrica");
+  });
+  it("L24: el corte no deja puntuación colgando antes de «…»", () => {
+    const titulo = tituloPr("T9.1", "# V\n\nRonda 1 de 3. Los 10 criterios de la matriz están «ejecutados»; ninguno quedó leído.\n");
+    expect(titulo).not.toMatch(/[;,:]…$/);
+    expect(titulo.endsWith("…")).toBe(true);
+  });
+  it("L24: una línea larga se corta en límite de palabra y con «…», sin pasar de 70 caracteres de texto", () => {
+    const largo = "Ronda 1 de 3. Los 10 criterios de la matriz están ejecutados y ninguno quedó leído sin ejecutar nada más.";
+    const titulo = tituloPr("T9.1", `# V\n\n${largo}\n`);
+    const texto = titulo.replace(/^T9\.1: /, "");
+    expect(texto.length).toBeLessThanOrEqual(71);
+    expect(texto.endsWith("…")).toBe(true);
+    expect(largo.startsWith(texto.slice(0, -1).trimEnd())).toBe(true);
+    expect(largo[texto.slice(0, -1).trimEnd().length]).toBe(" ");
+  });
   it("el cuerpo trae el veredicto del gatekeeper y sus motivos", () => {
     const c = cuerpoPr({ tarea: "T9.1", ronda: 2, veredicto: "# Veredicto: APROBADO", gate: gate("PR", { motivos: ["toca el núcleo"] }) });
     expect(c).toMatch(/Gatekeeper:\*\* PR · radio bajo/);
