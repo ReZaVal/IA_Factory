@@ -80,7 +80,7 @@ describe("lectura de resultados", () => {
     expect(resultadoClaude('{"result":"listo","total_cost_usd":0.42,"is_error":false}')).toEqual({ texto: "listo", costo: 0.42, error: false, denegaciones: [] });
     expect(resultadoClaude(JSON.stringify({ result: "x", permission_denials: [{ tool_name: "Bash", tool_input: { command: "grep -rn a ." } }, { tool_name: "Write", tool_input: { file_path: "/x" } }] })).denegaciones)
       .toEqual(["Bash: grep -rn a .", "Write: /x"]);
-    expect(resultadoClaude("hola\n")).toEqual({ texto: "hola", costo: 0, error: false });
+    expect(resultadoClaude("hola\n")).toEqual({ texto: "hola", costo: 0, error: false, denegaciones: [] });
     expect(resultadoClaude('{"result":"x","is_error":true}').error).toBe(true);
   });
 
