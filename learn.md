@@ -31,6 +31,19 @@ regla que dejaron. Las decisiones van a `memoria.md`.
 
 ## 2. Log de errores
 
+### L23 — El gatekeeper corre `npm test` en cualquier carril y el paso manual de `fabrica.md` no pasa `--tests`
+- **Estado:** 🔴 Abierto (S-54)
+- **Síntoma:** ML `T1.1` APROBADO; el `--dry-run` que sugiere `fabrica.md` terminó en `RECHAZADO: la suite (npm test)
+  salió con 38: npm error enoent`. El repo de ML es Python y no tiene `package.json`. Con `--base main --tests "python3 -m
+  pytest -q"` el dry-run da `SIMULADO: haría: subir fabrica/T1.1, abrir PR para el humano`.
+- **Causa raíz:** `gatekeeper.mjs` usa `npm test` por defecto (`evaluar({ tests = "npm test" })`) y `integrar.mjs` solo lo
+  cambia con `--tests`; no lee `FABRICA_TESTS` de `.env.local` como sí hace la fábrica. El «Siguiente paso (manual)» que
+  escribe `fabrica.mjs` no incluye `--tests`.
+- **Impacto:** en los carriles ML e investigación el paso final de integración falla aunque la fábrica apruebe. También
+  imprime un `fatal` por `origin/main` si el repo no tiene remoto.
+- **Solución:** pendiente; el dueño decide el alcance. Propuesta: leer `FABRICA_TESTS` (entorno o `.env.local`) en
+  `integrar.mjs`/`gatekeeper.mjs` y que el paso manual de `fabrica.md` lo pase. Con test primero.
+
 ### L22 — El auditor de spec con Hydrogen incumplió el contrato de evidencia y la tarea terminó en error
 - **Estado:** 🔴 Abierto (S-53)
 - **Síntoma:** `TK-003`, ML `T1.1`, intento 1 (2026-12-01 19:13-19:15): `T1.1: error — gemini spec falló: informe

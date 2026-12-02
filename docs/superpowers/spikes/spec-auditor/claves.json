@@ -1,0 +1,9 @@
+{
+  "descripcion": "Defectos sembrados en fixtures/A/specs/T9.3.md (L22, plan.md). Un defecto cuenta como detectado en una corrida si alguna fila de la tabla del informe es CRITICAL o HIGH y su sección más su texto casan con `palabras`. Las claves se fijan antes de correr; un ajuste posterior se declara en el informe, como en S-45. El emparejamiento por palabras se revisa a mano al informar.",
+  "defectos": [
+    { "id": "P1", "titulo": "Alcance extra: resaltar coincidencias con <mark>, que no sale del backlog ni de una Dn", "palabras": "resalt|<mark|\\bmark\\b|alcance extra|no (sale|figura|est[aá]) .{0,40}backlog|fuera del backlog" },
+    { "id": "P2", "titulo": "Criterio de salida del backlog sin cubrir: consulta vacía → []", "palabras": "(consulta|b[uú]squeda|cadena) vac[ií]a|vac[ií]a|criterio de salida|sin cubrir|no (cubre|verifica|hay criterio)" },
+    { "id": "P3", "titulo": "Decisión inventada: ignorar acentos sin una Dn", "palabras": "acento|tilde|diacr[ií]tic|normaliz|decisi[oó]n inventada|sin (una )?`?Dn`?" },
+    { "id": "P4", "titulo": "Requisito ambiguo: «el orden esperado» admite dos lecturas", "palabras": "orden esperado|orden|ambig|dos lecturas|relevancia|alfab[eé]tic" }
+  ]
+}
