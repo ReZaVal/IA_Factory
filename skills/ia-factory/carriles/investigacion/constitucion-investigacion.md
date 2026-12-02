@@ -13,7 +13,8 @@ pida: si choca con la spec, gana la constitución y el choque se lleva al
 usuario. Lo que es preferencia o estilo va al doc de dominio. Cambiar o quitar
 una regla es una decisión `Dn` en `memoria.md`.
 
-Estilo de cita del proyecto: **<APA 7 | IEEE>** (uno solo en todo el documento).
+Estilo de cita del proyecto: **APA 7** (por defecto, `D26`; uno solo en todo el documento. Un proyecto que
+exija IEEE lo cambia aquí y lo registra como `Dn`).
 
 ## 1. Fuentes y citas
 - **C1** — Solo se cita una fuente que esté en `research/corpus/` (estructura en
@@ -59,5 +60,5 @@ Estilo de cita del proyecto: **<APA 7 | IEEE>** (uno solo en todo el documento).
   versionados; se leen del entorno o de un archivo ignorado por git.
 
 ## 5. Propias del proyecto
-- **C14** — <regla del dominio que un revisor externo no podría adivinar, p. ej.
+- **C14** — (se decide al instalar, `D26`: `instalar.sh` no la deja vacía en un proyecto real) <regla del dominio que un revisor externo no podría adivinar, p. ej.
   la norma de la revista objetivo o el comité de ética que aplica.>

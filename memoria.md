@@ -431,6 +431,15 @@ Esquema formal: `skills/ia-factory/plantillas/revision/scripts/revision/dictamen
 - **Alternativas rechazadas:** llevar el bloqueo por dictamen a `fabrica.yml`.
 - **Impacto:** `manager.md` (criterio de la Fase 2). Sin cambios de código.
 
+### D26 — Lista de núcleo del carril software y constitución de investigación aprobadas
+- **Decisión (S-62, 2026-12-02, dueño):** (1) Se aprueba la lista de núcleo del carril software tal como está en
+  `via.mjs` (`NUCLEO_ESTRUCTURA` + `NUCLEO_SEMANTICO`); cada proyecto la amplía con `nucleo.json`. (2) Se aprueba la
+  constitución de investigación (`C1`-`C14`). Estilo de cita por defecto: **APA 7**. (3) `C14` (regla propia del
+  dominio) se decide al instalar el carril en cada proyecto, no en la plantilla.
+- **Razón:** la lista y las reglas ya se ejercitaron (`T1.1` de Investigación aprobada con `C2`, `C3`, `C4`, `C7`, `C10`, `C12`).
+- **Alternativas rechazadas:** acotar el patrón de acceso (`auth|session|token…`) para evitar falsos positivos; IEEE por defecto.
+- **Impacto:** `constitucion-investigacion.md` (estilo APA 7, nota de `C14`). Rutas de núcleo de ML/investigación: por `nucleo.json`.
+
 ## 5. Preguntas abiertas
 - [x] **P1 — Ritmo, duración de sesión y deadline.** Provisional: 1 sesión por
   semana de 1-2 h, sin deadline (como Supervisión de Contratistas). Confirmar;

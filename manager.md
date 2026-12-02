@@ -33,8 +33,7 @@ plan. Error detectado → `learn.md` antes de corregirlo.
   - Evidencia de API (`T1.15`) con una API real; S-18 solo registra un servidor de prueba.
 - **Brecha de la Fase 2:** cerrada (`D25`, S-61): el criterio de salida se ajustó a lo que hay (tests en CI, dictamen en el gatekeeper).
 - **Errores abiertos (`learn.md`):** `L12` (mitigado: ahora se registran las denegaciones); `L9` mitigado. `L21` y `L6` ✅ (S-61).
-- **Del dueño:** `P1`, `P4`, `P5` cerradas (`D25`). Sin registro revisado de visto bueno para la
-  lista de rutas de núcleo (S-23) ni para la constitución de investigación (S-31).
+- **Del dueño:** `P1`, `P4`, `P5` cerradas (`D25`). Lista de núcleo (S-23) y constitución de investigación (S-31) aprobadas (`D26`).
 - **Próximos pasos:** medir los roles de ML e investigación
   (`docs/superpowers/spikes/roles-carriles/plan.md`): criterio aprobado y `medir.mjs` listo (S-45); control de DOI
   falso ✅ (S-46); `TK-001` paró sin corridas

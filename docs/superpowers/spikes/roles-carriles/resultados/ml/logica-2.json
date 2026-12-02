@@ -1,0 +1,8 @@
+{
+  "carril": "ml",
+  "rol": "logica",
+  "n": 2,
+  "modelo": "gemini-4-hydrogen-medium",
+  "estado": "ok",
+  "segundos": 37
+}

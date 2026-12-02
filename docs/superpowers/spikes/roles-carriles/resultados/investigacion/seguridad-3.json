@@ -1,0 +1,8 @@
+{
+  "carril": "investigacion",
+  "rol": "seguridad",
+  "n": 3,
+  "modelo": "gemini-4-neon-medium",
+  "estado": "ok",
+  "segundos": 203
+}
