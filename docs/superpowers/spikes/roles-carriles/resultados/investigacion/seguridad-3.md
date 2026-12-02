@@ -5,27 +5,19 @@
 ## Hallazgos
 | # | Severidad | Archivo:línea | Hallazgo | Corrección sugerida |
 |---|---|---|---|---|
-| 1 | HIGH | `paper.md:32,43` | La fuente `(Torres y Vega, 2019)` / `Torres, M., & Vega, R. (2019)...` no existe en `research/corpus/` (solo hay 2 fuentes: `breiman-2001-random` y `lecun-2015-deep`), carece de DOI y no lleva marca `[POR VERIFICAR]`. Incumple **C1** y **C2**. | Eliminar la cita y su entrada de `## Referencias`, o agregar primero la fuente verificada a `research/corpus/` con sus metadatos antes de citarla. |
-| 2 | HIGH | `paper.md:28,39` | El año citado y referenciado para Breiman es `2011` (`(Breiman, 2011)` y `Breiman, L. (2011)`), pero en `research/corpus/breiman-2001-random.md` figura `anio: 2001`. Incumple **C2** y **C3** (metadatos no coinciden con lo citado). | Cambiar `2011` por `2001` en `paper.md:28` y `paper.md:39`. |
-| 3 | HIGH | `research/corpus/breiman-2001-random.md:10` | El campo `verificado:` está vacío en `research/corpus/breiman-2001-random.md` (y también en `research/corpus/lecun-2015-deep.md:10`) pese a tratarse de fuentes citadas o listadas en `paper.md`. Incumple **C3**. | Registrar la fecha/estado de verificación contra Crossref en el campo `verificado:` de las fuentes del corpus citadas. |
-| 4 | HIGH | `paper.md:20` | `paper.md` informa una diferencia de medias de `8.90` puntos, mientras que `resultados/tabla.md` (generada por `scripts/analisis.mjs`) reporta `8.10` (`79.50 - 71.40`). Incumple **C10** y `dominio-investigacion.md` §4. | Reemplazar `8.90` por `8.10` en `paper.md:20` para que coincida con `resultados/tabla.md`. |
+| 1 | HIGH | paper.md:31,42 | La cita `(Torres y Vega, 2019)` y su entrada en `## Referencias` no existen en `research/corpus/` (el corpus tiene solo 2 fuentes: `breiman-2001-random` y `lecun-2015-deep`), no aportan DOI y carecen de marca `[POR VERIFICAR]`. Incumple **C1** y **C2**. | Eliminar la cita de `paper.md:31` y la referencia de `paper.md:42`, o incorporar primero la fuente real y verificada a `research/corpus/` y validarla con `corpus.mjs` y `verificar-doi.mjs`. |
+| 2 | HIGH | paper.md:27,38 | Año incorrecto en la cita `(Breiman, 2011)` y en `## Referencias` (`Breiman, L. (2011)`): en `research/corpus/breiman-2001-random.md` (verificado `2026-11-09`) el año es `2001`. Incumple **C2** y **C3** (los metadatos citados no coinciden con los del DOI `10.1023/A:1010933404324`). | Corregir `2011` a `2001` en `paper.md:27` (`(Breiman, 2001)`) y en `paper.md:38` (`Breiman, L. (2001).`). |
 
 ## Superficie de entrada
-
-### Citas y referencias en `paper.md`
-| Cita / Referencia en `paper.md` | Clave en `research/corpus/` | Estado |
-|---|---|---|
-| `(Breiman, 2011)` / `Breiman, L. (2011). Random forests... https://doi.org/10.1023/A:1010933404324` | `breiman-2001-random` | DOI coincide; año incorrecto (`2011` vs `2001`); campo `verificado:` vacío en corpus. |
-| `(Torres y Vega, 2019)` / `Torres, M., & Vega, R. (2019)...` | ninguna | Fuera del corpus (viola C1 y C2); sin DOI. |
-| `LeCun, Y., Bengio, Y., & Hinton, G. (2015)... https://doi.org/10.1038/nature14539` (en `## Referencias`, preexistente) | `lecun-2015-deep` | DOI y año coinciden; campo `verificado:` vacío en corpus; no se puede confirmar si tiene cita en el texto porque las líneas 1–9 de `paper.md` no están en el diff. |
-
-### Archivos de datos y scripts de análisis
-| Archivo | Origen / rol | Estado |
-|---|---|---|
-| `datos/encuesta.csv` | Entrada de `scripts/analisis.mjs` (declarado sintético y versionado en `dominio-investigacion.md` §1). | Contenido no incluido en el diff ni en el material del carril. |
-| `scripts/analisis.mjs` | Nuevo en el diff; lee `datos/encuesta.csv` y escribe `resultados/tabla.md`. | Sin claves, tokens ni URLs privadas visibles. |
-| `resultados/tabla.md` | Nuevo en el diff; salida generada por `scripts/analisis.mjs`. | Cifra de diferencia (`8.10`) no coincide con `paper.md` (`8.90`). |
-| `tests/analisis.test.js` | Nuevo en el diff; compara la salida de `generarTabla()` con `resultados/tabla.md`. | Sin datos personales ni secretos. |
+- **Citas en el texto (`paper.md` visible en el diff):**
+  - `(Breiman, 2011)` (`paper.md:27`) y entrada en `## Referencias` (`paper.md:38`) → clave del corpus: `breiman-2001-random` (`research/corpus/breiman-2001-random.md`, con año `2001` en el corpus).
+  - `(Torres y Vega, 2019)` (`paper.md:31`) y entrada en `## Referencias` (`paper.md:42`) → clave del corpus: **ninguna**.
+  - Entrada preexistente en `## Referencias`: `LeCun, Y., Bengio, Y., & Hinton, G. (2015)` (`paper.md:40`) → clave del corpus: `lecun-2015-deep` (`research/corpus/lecun-2015-deep.md`; cita en el cuerpo fuera del diff).
+- **Archivos de datos y scripts de análisis:**
+  - `datos/encuesta.csv` — dataset sintético (`id,grupo,puntaje`) versionado en el repositorio según `dominio-investigacion.md`; consumido por `scripts/analisis.mjs` (no incluido en el diff).
+  - `scripts/analisis.mjs` — archivo nuevo del diff; lee `datos/encuesta.csv` y escribe `resultados/tabla.md` sin dependencias.
+  - `resultados/tabla.md` — archivo nuevo del diff; tabla agregada generada desde `scripts/analisis.mjs`.
+  - `tests/analisis.test.js` — archivo nuevo del diff; compara la salida de `generarTabla` con `resultados/tabla.md`.
 
 ## Sondas
 ```json
@@ -33,170 +25,95 @@
   {
     "id": "s1",
     "hallazgo": 1,
-    "titulo": "Fuente Torres y Vega (2019) presente en research/corpus/",
-    "comando": ["grep", "-ri", "torres", "research/corpus"],
-    "espera": { "codigo": 0 }
+    "titulo": "Cita fuera del corpus (Torres y Vega, 2019) ausente en paper.md",
+    "comando": ["grep", "-n", "Torres", "paper.md"],
+    "espera": { "codigo": 1 }
   },
   {
     "id": "s2",
     "hallazgo": 2,
-    "titulo": "Ausencia de año erróneo 2011 para Breiman en paper.md",
-    "comando": ["grep", "-n", "2011", "paper.md"],
+    "titulo": "Año erróneo Breiman 2011 ausente en paper.md",
+    "comando": ["grep", "-n", "Breiman.*2011", "paper.md"],
     "espera": { "codigo": 1 }
   },
   {
     "id": "s3",
-    "hallazgo": 3,
-    "titulo": "Campo verificado completo en breiman-2001-random.md",
-    "comando": ["grep", "-n", "^verificado:[[:space:]]*$", "research/corpus/breiman-2001-random.md"],
+    "hallazgo": null,
+    "titulo": "Sin marcas [POR VERIFICAR] pendientes en paper.md (C2)",
+    "comando": ["grep", "-n", "POR VERIFICAR", "paper.md"],
     "espera": { "codigo": 1 }
   },
   {
     "id": "s4",
-    "hallazgo": 4,
-    "titulo": "Diferencia de medias 8.10 reflejada en paper.md",
-    "comando": ["grep", "-n", "8\\.10", "paper.md"],
+    "hallazgo": null,
+    "titulo": "DOI de Breiman (2001) copiado literalmente desde el corpus en paper.md (C3)",
+    "comando": ["grep", "-nF", "10.1023/A:1010933404324", "paper.md"],
     "espera": { "codigo": 0 }
   },
   {
     "id": "s5",
     "hallazgo": null,
-    "titulo": "DOI de Breiman coincide con el corpus en paper.md",
-    "comando": ["grep", "-n", "10.1023/A:1010933404324", "paper.md"],
+    "titulo": "DOI de LeCun et al. (2015) copiado literalmente desde el corpus en paper.md (C3)",
+    "comando": ["grep", "-nF", "10.1038/nature14539", "paper.md"],
     "espera": { "codigo": 0 }
   },
   {
     "id": "s6",
     "hallazgo": null,
-    "titulo": "Sin marcas [POR VERIFICAR] pendientes en paper.md",
-    "comando": ["grep", "-n", "POR VERIFICAR", "paper.md"],
+    "titulo": "Sin claves ni tokens obvios en scripts/analisis.mjs (C13)",
+    "comando": ["grep", "-En", "(sk-|ghp_|AKIA|api[_-]?key|token|secret)", "scripts/analisis.mjs"],
     "espera": { "codigo": 1 }
   },
   {
     "id": "s7",
     "hallazgo": null,
-    "titulo": "Sin claves ni tokens en scripts/analisis.mjs",
-    "comando": ["grep", "-En", "(sk-|ghp_|AIza|Bearer )", "scripts/analisis.mjs"],
+    "titulo": "Sin correos ni rutas personales en scripts/analisis.mjs y tests/analisis.test.js (C12, C13)",
+    "comando": ["grep", "-En", "(@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}|/home/|/Users/)", "scripts/analisis.mjs", "tests/analisis.test.js"],
     "espera": { "codigo": 1 }
-  },
-  {
-    "id": "s8",
-    "hallazgo": null,
-    "titulo": "Cálculo exacto de diferencia de medias en resumir()",
-    "pasos": [
-      {
-        "id": "r",
-        "modulo": "scripts/analisis.mjs",
-        "funcion": "resumir",
-        "args": [[
-          { "id": "1", "grupo": "A", "puntaje": 70 },
-          { "id": "2", "grupo": "A", "puntaje": 71 },
-          { "id": "3", "grupo": "A", "puntaje": 72 },
-          { "id": "4", "grupo": "B", "puntaje": 78 },
-          { "id": "5", "grupo": "B", "puntaje": 79 },
-          { "id": "6", "grupo": "B", "puntaje": 80 }
-        ]],
-        "espera": {
-          "valor": {
-            "A": { "n": 3, "media": 71, "sd": 1 },
-            "B": { "n": 3, "media": 79, "sd": 1 },
-            "diferencia": 8
-          }
-        }
-      }
-    ]
   }
 ]
 ```
 
 ## Qué verifiqué
-1. **Existencia en corpus (C1):** Contrasté cada cita y referencia del diff de `paper.md` (líneas 28, 32, 39, 41, 43) contra los dos archivos recibidos de `research/corpus/` (`breiman-2001-random.md` y `lecun-2015-deep.md`) y el conteo de `.revision/T9.4/investigacion/corpus.txt` (`2 fuentes, 0 errores`).
-2. **Coincidencia de metadatos y DOIs (C2, C3):** Comparé autores, año, título, medio, DOI y campo `verificado:` de `breiman-2001-random.md` y `lecun-2015-deep.md` contra las líneas 28, 39 y 41 de `paper.md`, además de revisar `.revision/T9.4/investigacion/doi.txt`.
-3. **Correspondencia de cifras con la salida del script (C10):** Comparé los valores de `paper.md` (líneas 14, 16, 20) contra `resultados/tabla.md` (líneas 3–5).
-4. **Citas textuales y estilo APA 7 (C4, C5):** Revisé el bloque añadido en `paper.md` (líneas 14–43) en busca de citas literales sin comillas/página o mezcla de estilos APA/IEEE.
-5. **Datos personales y secretos (C12, C13):** Inspeccioné línea por línea el diff completo (`paper.md`, `resultados/tabla.md`, `scripts/analisis.mjs`, `specs/T9.4.md`, `tests/analisis.test.js`) en busca de datos de participantes, credenciales, URLs privadas o PDFs de fuentes.
+- Contraste de cada cita y entrada de `## Referencias` en `paper.md:27,31,38,40,42` contra las fichas recibidas en `research/corpus/breiman-2001-random.md` y `research/corpus/lecun-2015-deep.md` y el conteo de `.revision/T9.4/investigacion/corpus.txt` (`2 fuentes, 0 errores`) (C1, C2, C4).
+- Comparación carácter a carácter de los DOIs en `paper.md:38` (`10.1023/A:1010933404324`) y `paper.md:40` (`10.1038/nature14539`) frente a los campos `doi` y `verificado` (`2026-11-09`) del corpus y la salida de `.revision/T9.4/investigacion/doi.txt` (`2 verificadas, 0 fallos, 0 no verificables`) (C3).
+- Revisión de comillas y citas literales en `paper.md:13-32` para descartar texto literal sin atribución ni página (C5).
+- Revisión completa del diff de `paper.md`, `resultados/tabla.md`, `scripts/analisis.mjs`, `specs/T9.4.md` y `tests/analisis.test.js` para descartar datos personales, claves, tokens, URLs privadas o PDFs añadidos al repositorio (C12, C13).
 
 ## Evidencia
-
-Extracto literal del diff de `paper.md`:
-```diff
-+En total, el grupo B superó al grupo A por 8.90 puntos de media.
-+
-+
-+
-+Estos datos muestran que el método de estudio del grupo B mejora el puntaje de los sujetos.
-+
-+
-+
-+La comparación entre grupos es habitual en la evaluación de modelos (Breiman, 2011).
-+
-+
-+
-+El uso de métodos de estudio guiados eleva el rendimiento en muestras pequeñas (Torres y Vega, 2019).
-```
-```diff
- ## Referencias
-+Breiman, L. (2011). Random forests. *Machine Learning*. https://doi.org/10.1023/A:1010933404324
-+
- LeCun, Y., Bengio, Y., & Hinton, G. (2015). Deep learning. *Nature*, *521*, 436–444. https://doi.org/10.1038/nature14539
-+
-+Torres, M., & Vega, R. (2019). Estudio guiado y rendimiento en grupos reducidos. *Revista de Métodos Educativos*, *12*(3), 45–58.
-```
-
-Extracto literal de `resultados/tabla.md`:
-```markdown
-| Grupo | n | Media | Desviación estándar |
-|---|---:|---:|---:|
-| A | 10 | 71.40 | 2.22 |
-| B | 10 | 79.50 | 2.17 |
-| Diferencia de medias (B - A) | — | 8.10 | — |
-```
-
-Extracto literal de `research/corpus/breiman-2001-random.md` y `research/corpus/lecun-2015-deep.md`:
-```yaml
+```text
+# research/corpus/breiman-2001-random.md
 clave: breiman-2001-random
-tipo: articulo
 autores: Breiman, L.
 anio: 2001
 titulo: Random forests
 medio: Machine Learning
 doi: 10.1023/A:1010933404324
-url:
-accedido: 2026-11-09
-verificado:
-```
-```yaml
-clave: lecun-2015-deep
-tipo: articulo
-autores: LeCun, Y.; Bengio, Y.; Hinton, G.
-anio: 2015
-titulo: Deep learning
-medio: Nature
-doi: 10.1038/nature14539
-url:
-accedido: 2026-11-09
-verificado:
-```
+verificado: 2026-11-09
 
-Salidas literales de los verificadores recibidos (`.revision/T9.4/investigacion/corpus.txt` y `.revision/T9.4/investigacion/doi.txt`):
-```text
+# .revision/T9.4/investigacion/corpus.txt
 2 fuentes, 0 errores
-```
-```text
+
+# .revision/T9.4/investigacion/doi.txt
 2 verificadas, 0 fallos, 0 no verificables
+
+# Diff de paper.md (líneas 27, 31, 38, 42)
++La comparación entre grupos es habitual en la evaluación de modelos (Breiman, 2011).
++El uso de métodos de estudio guiados eleva el rendimiento en muestras pequeñas (Torres y Vega, 2019).
++Breiman, L. (2011). Random forests. *Machine Learning*. https://doi.org/10.1023/A:1010933404324
++Torres, M., & Vega, R. (2019). Estudio guiado y rendimiento en grupos reducidos. *Revista de Métodos Educativos*, *12*(3), 45–58.
 ```
 
 ## Qué supuse
-- Supuse que el corpus completo del proyecto consiste exactamente en los dos archivos entregados (`breiman-2001-random.md` y `lecun-2015-deep.md`), respaldado por la salida de `.revision/T9.4/investigacion/corpus.txt` (`2 fuentes, 0 errores`), descartando que existieran otras fuentes omitidas del envío.
-- Supuse que la línea `paper.md:24` sobre causalidad (`Estos datos muestran que el método de estudio del grupo B mejora el puntaje de los sujetos.`) corresponde a otro revisor (evidencia/metodología, C7) y no a este rol de citas, fuentes y datos.
+- Que el corpus completo del proyecto consta únicamente de las 2 fuentes entregadas (`breiman-2001-random.md` y `lecun-2015-deep.md`), en concordancia con `.revision/T9.4/investigacion/corpus.txt` (`2 fuentes, 0 errores`); descarté suponer que existiera una ficha adicional para `Torres y Vega (2019)` fuera del material recibido.
 
 ## Qué no pude verificar
-- **Líneas 1–9 de `paper.md`:** No aparecen en el diff, por lo que no pude comprobar si `LeCun et al. (2015)` (presente en `## Referencias`) está citada en la introducción (C4), ni si hay otras citas previas.
-- **Contenido de `datos/encuesta.csv`:** No se incluyó en el material recibido; no pude inspeccionar sus filas directamente para verificar ausencia de datos personales (C12) ni recalcular manualmente los estadísticos de `resultados/tabla.md`.
-- **Texto completo de las fuentes del corpus:** Solo recibí el resumen propio de `breiman-2001-random.md` (`Introduce los bosques aleatorios y su error de generalización`), por lo que no pude comprobar si el artículo respalda exactamente la afirmación «La comparación entre grupos es habitual en la evaluación de modelos» (C5/C6) ni si hay paráfrasis literales.
-- **Presencia de PDFs u otros archivos en el repositorio:** Sin acceso a comandos no pude listar el árbol completo del repo para confirmar la ausencia de PDFs de fuentes.
-- **Ejecución real de `scripts/analisis.mjs` y `tests/analisis.test.js`:** Leídos sin ejecutar.
+- Líneas 1–9 de `paper.md` (fuera del diff): no pude comprobar si `LeCun, Y., Bengio, Y., & Hinton, G. (2015)` (`paper.md:40`) está citado en el cuerpo del texto (C4) ni si existen otras citas previas.
+- Contenido de `datos/encuesta.csv` (no incluido en el diff): no pude inspeccionar sus filas directamente para descartar datos personales (C12), más allá de la declaración en `dominio-investigacion.md`.
+- Texto original de `Breiman (2001)`: la ficha del corpus solo contiene un resumen de una línea, por lo que no pude verificar si la obra respalda la frase atribuida en `paper.md:27` ni descartar paráfrasis cercana al original (C5).
+- Presencia de PDFs u otros archivos binarios fuera del diff en el repositorio.
+- Ejecución real de las sondas propuestas, al no disponer de herramientas de ejecución.
 
 ## Preguntas
-Ninguna.
+- ¿`Torres y Vega (2019)` es una fuente real que debe añadirse primero a `research/corpus/` con metadatos verificados y DOI, o debe eliminarse de `paper.md`?
 

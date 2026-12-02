@@ -8,7 +8,7 @@ medio: Nature
 doi: 10.1038/nature14539
 url:
 accedido: 2026-11-09
-verificado:
+verificado: 2026-11-09
 ---
 
 ## Resumen propio

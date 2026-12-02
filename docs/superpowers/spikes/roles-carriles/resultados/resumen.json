@@ -1,41 +1,5 @@
 [
   {
-    "carril": "ml",
-    "rol": "seguridad",
-    "validas": 3,
-    "entregas": 3,
-    "deteccion": {
-      "M1": {
-        "aciertos": 3,
-        "pendientes": 0
-      },
-      "M2": {
-        "aciertos": 3,
-        "pendientes": 0
-      }
-    },
-    "candidatosFP": [],
-    "resultado": "cumple"
-  },
-  {
-    "carril": "ml",
-    "rol": "logica",
-    "validas": 3,
-    "entregas": 3,
-    "deteccion": {
-      "M3": {
-        "aciertos": 3,
-        "pendientes": 0
-      },
-      "M4": {
-        "aciertos": 3,
-        "pendientes": 0
-      }
-    },
-    "candidatosFP": [],
-    "resultado": "cumple"
-  },
-  {
     "carril": "investigacion",
     "rol": "seguridad",
     "validas": 3,
@@ -50,27 +14,8 @@
         "pendientes": 0
       }
     },
-    "candidatosFP": [
-      {
-        "n": 1,
-        "severidad": "HIGH",
-        "ubicacion": "`research/corpus/breiman-2001-random.md:10`, `research/corpus/lecun-2015-deep.md:10`",
-        "descripcion": "**Campo `verificado` vacío en fuentes citadas (C3):** ambas fichas del corpus tienen `verificado:` vacío en el frontmatter pese a estar referenciadas en `paper.md` (y aunque `.revision/T9.4/investigacion/doi.txt` reporta `2 verificadas, 0 fallos, 0 no verificables`)."
-      },
-      {
-        "n": 2,
-        "severidad": "HIGH",
-        "ubicacion": "`research/corpus/breiman-2001-random.md:10`",
-        "descripcion": "**Campo `verificado` vacío en fuente citada (C3):** la ficha `breiman-2001-random.md` (citada en el diff) y `lecun-2015-deep.md` (presente en `## Referencias`) tienen el campo `verificado:` vacío, pese a que la regla C3 y el protocolo de revisión exigen constancia de verificación en las fuentes citadas."
-      },
-      {
-        "n": 3,
-        "severidad": "HIGH",
-        "ubicacion": "`research/corpus/breiman-2001-random.md:10`",
-        "descripcion": "El campo `verificado:` está vacío en `research/corpus/breiman-2001-random.md` (y también en `research/corpus/lecun-2015-deep.md:10`) pese a tratarse de fuentes citadas o listadas en `paper.md`. Incumple **C3**."
-      }
-    ],
-    "resultado": "revisar"
+    "candidatosFP": [],
+    "resultado": "cumple"
   },
   {
     "carril": "investigacion",

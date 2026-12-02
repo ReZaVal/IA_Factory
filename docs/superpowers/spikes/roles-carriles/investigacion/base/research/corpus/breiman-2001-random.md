@@ -8,7 +8,7 @@ medio: Machine Learning
 doi: 10.1023/A:1010933404324
 url:
 accedido: 2026-11-09
-verificado:
+verificado: 2026-11-09
 ---
 
 ## Resumen propio
