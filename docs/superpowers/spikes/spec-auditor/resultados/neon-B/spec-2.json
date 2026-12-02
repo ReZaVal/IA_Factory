@@ -1,0 +1,9 @@
+{
+  "candidato": "neon",
+  "spec": "B",
+  "rol": "spec",
+  "n": 2,
+  "modelo": "gemini-4-neon-medium",
+  "estado": "ok",
+  "segundos": 69
+}

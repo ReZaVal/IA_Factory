@@ -1,0 +1,93 @@
+[
+  {
+    "candidato": "neon",
+    "validas": 6,
+    "entregas": 6,
+    "deteccion": {
+      "P1": {
+        "aciertos": 3
+      },
+      "P2": {
+        "aciertos": 3
+      },
+      "P3": {
+        "aciertos": 3
+      },
+      "P4": {
+        "aciertos": 3
+      }
+    },
+    "candidatosFP": [],
+    "resultado": "cumple"
+  },
+  {
+    "candidato": "hydrogen",
+    "validas": 6,
+    "entregas": 6,
+    "deteccion": {
+      "P1": {
+        "aciertos": 3
+      },
+      "P2": {
+        "aciertos": 3
+      },
+      "P3": {
+        "aciertos": 3
+      },
+      "P4": {
+        "aciertos": 3
+      }
+    },
+    "candidatosFP": [
+      {
+        "n": 1,
+        "severidad": "HIGH",
+        "ubicacion": "Alcance, Criterios de aceptación #4",
+        "descripcion": "Ambigüedad en «consulta vacía»: la spec solo ejemplifica \"\", pero no define qué hacer con cadenas de solo espacios (\"   \") ni con null/undefined. Dos constructores pueden implementar distinto (consulta === \"\" vs consulta.trim() === \"\")."
+      },
+      {
+        "n": 1,
+        "severidad": "HIGH",
+        "ubicacion": "Alcance, Criterios de aceptación #1–#3, #5",
+        "descripcion": "El Alcance exige que las notas devueltas «son los mismos objetos recibidos (no copias)», pero ningún criterio exige comprobar identidad por referencia (=== / assert.strictEqual). Un constructor que devuelva copias ({ ...nota }) pasaría deepStrictEqual en todos los criterios."
+      },
+      {
+        "n": 1,
+        "severidad": "HIGH",
+        "ubicacion": "Alcance",
+        "descripcion": "No se especifica qué ocurre si una nota tiene titulo o cuerpo undefined/null, ni si notas puede estar vacío ([]). Un constructor puede lanzar TypeError al llamar .toLowerCase() y otro usar (nota.titulo ?? \"\")."
+      },
+      {
+        "n": 2,
+        "severidad": "HIGH",
+        "ubicacion": "Alcance / Criterios de aceptación #4",
+        "descripcion": "Ambigüedad en consulta con solo espacios en blanco (p. ej. \"   \"): un constructor puede implementar if (!consulta) (busca un espacio literal) y otro if (!consulta.trim()) (la trata como consulta vacía y devuelve []). No hay valor esperado ni test que lo fije."
+      },
+      {
+        "n": 2,
+        "severidad": "HIGH",
+        "ubicacion": "Alcance / Criterios de aceptación #1–#6",
+        "descripcion": "No se define el comportamiento ante valores null/undefined o faltantes en nota.titulo, nota.cuerpo o consulta. Un constructor puede llamar .toLowerCase() directo (lanzando TypeError) y otro normalizar con ?? \"\" o devolver []."
+      },
+      {
+        "n": 3,
+        "severidad": "HIGH",
+        "ubicacion": "Alcance, Criterios de aceptación #4",
+        "descripcion": "«Una consulta vacía devuelve []» es ambiguo ante cadenas con solo espacios (p. ej. \"   \"): un constructor puede implementar consulta === \"\" y otro consulta.trim() === \"\", obteniendo resultados distintos."
+      },
+      {
+        "n": 3,
+        "severidad": "HIGH",
+        "ubicacion": "Alcance, Criterios de aceptación",
+        "descripcion": "No se define el comportamiento si titulo o cuerpo faltan (undefined/null) en algún objeto de notas, ni el caso borde notas vacío ([]). Un constructor puede hacer nota.titulo.toLowerCase() (lanzando TypeError) y otro (nota.titulo ?? \"\").toLowerCase()."
+      },
+      {
+        "n": 3,
+        "severidad": "HIGH",
+        "ubicacion": "Alcance, Criterios de aceptación #5",
+        "descripcion": "Alcance exige que las notas devueltas «son los mismos objetos recibidos (no copias)», pero el criterio #5 no exige comprobar identidad por referencia (===): un test con assert.deepStrictEqual pasaría aunque la implementación devolviera copias."
+      }
+    ],
+    "resultado": "revisar"
+  }
+]

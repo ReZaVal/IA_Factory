@@ -1,0 +1,9 @@
+{
+  "candidato": "hydrogen",
+  "spec": "A",
+  "rol": "spec",
+  "n": 1,
+  "modelo": "gemini-4-hydrogen-medium",
+  "estado": "ok",
+  "segundos": 24
+}

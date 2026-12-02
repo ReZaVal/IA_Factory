@@ -1,0 +1,15 @@
+{
+  "candidato": "hydrogen",
+  "spec": "B",
+  "rol": "spec",
+  "n": 3,
+  "modelo": "gemini-4-hydrogen-medium",
+  "estado": "ok",
+  "segundos": 53,
+  "anteriores": [
+    {
+      "estado": "otro",
+      "error": "Error: agy falló: failed to start conversation: backend returned an empty conversation id"
+    }
+  ]
+}

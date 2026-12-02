@@ -59,7 +59,7 @@ regla que dejaron. Las decisiones van a `memoria.md`.
   proyecto lee `FABRICA_TESTS`; `npm test` es solo el último recurso.
 
 ### L22 — El auditor de spec con Hydrogen incumplió el contrato de evidencia y la tarea terminó en error
-- **Estado:** 🔴 Abierto (S-53)
+- **Estado:** 🟡 Medido (S-58); el dueño decide qué hacer
 - **Síntoma:** `TK-003`, ML `T1.1`, intento 1 (2026-12-01 19:13-19:15): `T1.1: error — gemini spec falló: informe
   rechazado por evidencia.mjs tras 2 intentos: «Evidencia» no cita una ruta de evidencia/ ni trae salida literal`;
   salida 1. El reintento único (relanzar la tarea) dio APROBADO y el auditor de spec pasó. En Investigación el mismo
@@ -69,6 +69,13 @@ regla que dejaron. Las decisiones van a `memoria.md`.
   Neon/Hydrogen en Seguridad, nunca como auditor de spec.
 - **Impacto:** un solo informe de revisor inválido tumba toda la tarea (salida 1) en vez de pedir al usuario o reintentar
   el rol con otro intento. El primer intento no dejó rastro: el reintento reutilizó el worktree y sobrescribió todo.
+- **Medición (S-58, `TK-004`, 12 corridas):** el fallo no se repitió: Hydrogen entregó 6/6 informes aceptados (Neon también),
+  y detectó P1-P4 en 3/3 corridas cada uno, igual que Neon. Una corrida de Hydrogen cayó por infraestructura
+  (`backend returned an empty conversation id`) y se repitió una vez, como manda `TK-004`. En la spec de control Hydrogen marcó 8
+  bloqueantes (Neon 0): leídos a mano son huecos reales de la spec B, no falsos positivos (consulta de solo espacios, `titulo` o
+  `cuerpo` ausentes, y «mismos objetos, no copias» sin criterio que lo compruebe). Hydrogen es más estricto; con este control no
+  se puede decir si Neon es más permisivo o si Hydrogen sobrepasa. Con 6 corridas sin fallo de entrega no se descarta una tasa
+  del orden de 1 de cada 3 (cota superior del 95%); el caso real de ML sigue siendo 1 de 2.
 - **Solución:** pendiente; el dueño decide. Opciones: medir Hydrogen como auditor de spec (como `T2.7`), o dar un tercer
   intento al informe. **Regla ya aplicable a los tickets:** cada intento guarda su log con nombre propio
   (`tee <nombre>-<intento>.log`), nunca `tee` sobre el mismo archivo.
