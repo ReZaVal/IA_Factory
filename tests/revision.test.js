@@ -73,6 +73,11 @@ describe("loadConfig", () => {
     expect(loadConfig({}, "", "logica").model).toBe("gemini-4-hydrogen-medium");
   });
 
+  it("D23 (L22): el auditor de spec usa Hydrogen, no Argon, que agy ya no ofrece", () => {
+    expect(loadConfig({}, "", "spec").model).toBe("gemini-4-hydrogen-medium");
+    expect(loadConfig({ AGY_MODEL_SPEC: "otro" }, "", "spec").model).toBe("otro");
+  });
+
   it("un rol sin modelo propio cae al de D13", () => {
     expect(loadConfig({}, "", "ui").model).toBe("gemini-4-argon-medium");
   });

@@ -405,6 +405,15 @@ Esquema formal: `skills/ia-factory/plantillas/revision/scripts/revision/dictamen
 - **Impacto:** complementa `D20` (Argon sigue siendo el revisor de Seguridad preferido cuando exista). Cierra `L21`.
   Cableado en `gemini.mjs` en S-50.
 
+### D23 — El auditor de spec usa Hydrogen; un informe inválido va al usuario, no es error (`L22`)
+- **Decisión (S-59, 2026-12-01):** el rol `spec` usa `gemini-4-hydrogen-medium` (Argon ya no está en `agy`). Si un
+  revisor Gemini agota sus intentos sin un informe que `evidencia.mjs` acepte, `fabrica.mjs` sale al usuario (no
+  error) con cómo relanzar y la variable `AGY_MODEL_<ROL>` para probar otro modelo.
+- **Razón:** `TK-004` (12 corridas): Neon y Hydrogen entregan 6/6 informes y detectan P1-P4 3/3; Hydrogen es más estricto
+  (8 bloqueantes en el control, todos huecos reales leídos a mano) y el fallo de `L22` no se repitió. Neon queda como alternativa.
+- **Alternativas rechazadas:** Neon (misma calidad, el dueño prefirió Hydrogen por consistencia con `D22`); un tercer intento del informe.
+- **Impacto:** `L22` pasa a mitigado. Copiar a mano `gemini.mjs` y `fabrica.mjs` a los proyectos ya instalados.
+
 ## 5. Preguntas abiertas
 - [ ] **P1 — Ritmo, duración de sesión y deadline.** Provisional: 1 sesión por
   semana de 1-2 h, sin deadline (como Supervisión de Contratistas). Confirmar;

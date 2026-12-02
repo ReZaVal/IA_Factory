@@ -207,10 +207,17 @@ function crearCtx({ tarea, carril, url, grupo = "" }, cfg, wt) {
   };
 }
 
-/** Falla de un rol; si fue cuota, va al usuario con cómo seguir (D13). */
+/** Un revisor Gemini agotó sus intentos sin un informe que evidencia.mjs acepte (L22). */
+const INFORME_INVALIDO = /informe rechazado por evidencia\.mjs tras \d+ intentos/;
+
+/** Falla de un rol; si fue cuota o un informe que no se pudo validar, va al usuario con cómo seguir (D13, L22). */
 function falloDe(ctx, rol, mensaje) {
-  if (!CUOTA.test(mensaje)) return new Error(mensaje);
+  const cuota = CUOTA.test(mensaje);
+  if (!cuota && !INFORME_INVALIDO.test(mensaje)) return new Error(mensaje);
   const relanzar = `fabrica ${ctx.grupo ? `grupo ${ctx.grupo}` : ctx.tarea}${ANTES_DE_REVISAR.includes(rol) ? "" : " --solo-revision"}`;
+  if (!cuota) {
+    return Object.assign(new Error(`${rol} no entregó un informe válido tras sus intentos: relanza con \`${relanzar}\`; si se repite, prueba otro modelo con AGY_MODEL_${rol.toUpperCase()}. ${mensaje}`), { usuario: true });
+  }
   return Object.assign(new Error(`cuota o límite agotado en ${rol}: espera a que se reinicie y relanza con \`${relanzar}\`. ${mensaje}`), { usuario: true });
 }
 

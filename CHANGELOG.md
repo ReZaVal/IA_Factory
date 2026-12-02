@@ -1,6 +1,9 @@
 # Changelog
 
 ## 1.1.0 — en desarrollo
+- **Auditor de spec con Hydrogen y informe inválido al usuario (`D23`, `L22`):** el rol `spec` usa Hydrogen por defecto.
+  Si un revisor Gemini no entrega un informe válido tras sus intentos, `fabrica` sale al usuario (antes: error, salida 1)
+  con cómo relanzar y `AGY_MODEL_<ROL>`. **Actualiza los proyectos ya instalados:** copia a mano `gemini.mjs` y `fabrica.mjs`.
 - **Título del PR de la fábrica (`L24`):** `integrar.mjs` tomaba como título la nota en cita de la vía FTD
   (`> **Vía FTD**…`). Ahora salta citas, encabezados y comentarios y corta en límite de palabra con «…». **Actualiza los
   proyectos ya instalados:** copia a mano `integrar.mjs`.

@@ -59,7 +59,7 @@ regla que dejaron. Las decisiones van a `memoria.md`.
   proyecto lee `FABRICA_TESTS`; `npm test` es solo el último recurso.
 
 ### L22 — El auditor de spec con Hydrogen incumplió el contrato de evidencia y la tarea terminó en error
-- **Estado:** 🟡 Medido (S-58); el dueño decide qué hacer
+- **Estado:** ✅ Mitigado (S-59, `D23`)
 - **Síntoma:** `TK-003`, ML `T1.1`, intento 1 (2026-12-01 19:13-19:15): `T1.1: error — gemini spec falló: informe
   rechazado por evidencia.mjs tras 2 intentos: «Evidencia» no cita una ruta de evidencia/ ni trae salida literal`;
   salida 1. El reintento único (relanzar la tarea) dio APROBADO y el auditor de spec pasó. En Investigación el mismo

@@ -181,6 +181,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const tarea = process.argv[process.argv.indexOf("--tarea") + 1];
   fs.appendFileSync(process.env.FAKE_LOG, JSON.stringify({ agente: "gemini " + rol, args: process.argv.slice(2), cwd: process.cwd() }) + "\\n");
   if (process.env.FAKE_GEMINI_CUOTA === rol) { process.stderr.write("Error: Cuota agotada en agy\\n"); process.exit(1); }
+  if (process.env.FAKE_GEMINI_INVALIDO === rol) { process.stderr.write("Error: informe rechazado por evidencia.mjs tras 2 intentos:\\n- «Evidencia» no cita una ruta de evidencia/ ni trae salida literal\\n"); process.exit(1); }
   const bloquea = rol === "spec" && process.env.FAKE_SPEC_BLOQUEA === "1";
   fs.mkdirSync(".revision/" + tarea, { recursive: true });
   fs.writeFileSync(".revision/" + tarea + "/" + rol + ".md", "## Veredicto: " + (bloquea ? "CON BLOQUEANTES" : "SIN BLOQUEANTES") + "\\n" + (process.env["FAKE_INFORME_" + rol] || ""));
@@ -667,6 +668,27 @@ describe("fabrica TX.Y: pipeline completo", () => {
     expect(r.codigo).toBe(SALIDA.usuario);
     expect(r.salida).toMatch(/[Cc]uota/);
     expect(r.salida).not.toMatch(/--solo-revision/);
+  });
+
+  it("L22: un revisor que no entrega un informe válido tras sus intentos → al usuario con cómo seguir, no error (spec)", () => {
+    montarRepo();
+    const r = fabrica(["T9.1"], { FAKE_GEMINI_INVALIDO: "spec" });
+    expect(r.codigo).toBe(SALIDA.usuario);
+    expect(r.salida).toMatch(/spec no entregó un informe válido/);
+    expect(r.salida).toMatch(/AGY_MODEL_SPEC/);
+    expect(r.salida).toMatch(/fabrica T9\.1`/);
+    expect(r.salida).not.toMatch(/--solo-revision/);
+    expect(llamadas().map((l) => l.agente)).not.toContain("constructor");
+  });
+
+  it("L22: lo mismo en un revisor de la ronda → relanzar con --solo-revision y sin gastar ronda", () => {
+    montarRepo();
+    const r = fabrica(["T9.1"], { FAKE_GEMINI_INVALIDO: "seguridad" });
+    expect(r.codigo).toBe(SALIDA.usuario);
+    expect(r.salida).toMatch(/seguridad no entregó un informe válido/);
+    expect(r.salida).toMatch(/AGY_MODEL_SEGURIDAD/);
+    expect(r.salida).toMatch(/--solo-revision/);
+    expect(llamadas().map((l) => l.agente)).not.toContain("aprobador");
   });
 
   it("límite de Claude en el constructor → al usuario, no error", () => {
