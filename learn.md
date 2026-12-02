@@ -31,6 +31,21 @@ regla que dejaron. Las decisiones van a `memoria.md`.
 
 ## 2. Log de errores
 
+### L22 — El auditor de spec con Hydrogen incumplió el contrato de evidencia y la tarea terminó en error
+- **Estado:** 🔴 Abierto (S-53)
+- **Síntoma:** `TK-003`, ML `T1.1`, intento 1 (2026-12-01 19:13-19:15): `T1.1: error — gemini spec falló: informe
+  rechazado por evidencia.mjs tras 2 intentos: «Evidencia» no cita una ruta de evidencia/ ni trae salida literal`;
+  salida 1. El reintento único (relanzar la tarea) dio APROBADO y el auditor de spec pasó. En Investigación el mismo
+  rol no falló por formato, sino por bloqueantes de contenido.
+- **Causa raíz:** sin confirmar. El rechazo lo hizo `evidencia.mjs`, no un defecto de `fabrica.md`: Hydrogen entregó
+  dos veces un informe sin evidencia citable. Es 1 caso en 2 corridas del rol `spec`; `T2.7` midió Hydrogen en Lógica y
+  Neon/Hydrogen en Seguridad, nunca como auditor de spec.
+- **Impacto:** un solo informe de revisor inválido tumba toda la tarea (salida 1) en vez de pedir al usuario o reintentar
+  el rol con otro intento. El primer intento no dejó rastro: el reintento reutilizó el worktree y sobrescribió todo.
+- **Solución:** pendiente; el dueño decide. Opciones: medir Hydrogen como auditor de spec (como `T2.7`), o dar un tercer
+  intento al informe. **Regla ya aplicable a los tickets:** cada intento guarda su log con nombre propio
+  (`tee <nombre>-<intento>.log`), nunca `tee` sobre el mismo archivo.
+
 ### L21 — `agy` dejó de ofrecer Argon, el modelo por defecto del producto
 - **Estado:** ✅ Resuelto (S-50, `D22`; S-47)
 - **Síntoma:** `TK-001`, corrida 1 de ML/Seguridad: `invalid model selection … gemini-4-argon-medium is not
