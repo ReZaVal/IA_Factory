@@ -48,11 +48,11 @@ const BACKOFF_MS = 1000;
 const MAX_ESPERA_MS = 90_000;
 const INTENTOS_INFORME = 2;
 const MOTORES = ["agy", "api"];
-const MODELO_AGY = "gemini-4-argon-medium";
-/** Modelo `agy` por rol (D20, medición T2.7): Argon no era fiable en Lógica; Hydrogen sí. `spec` usa Hydrogen (D23, TK-004). Roles sin entrada usan MODELO_AGY. */
-const ARGON = "gemini-4-argon-medium";
+const MODELO_AGY = "gemini-4-neon-medium";
+/** Modelo `agy` por rol (D20, medición T2.7): Neon en Seguridad; Hydrogen en Lógica (Argon ya no existe en `agy`, D24). `spec` usa Hydrogen (D23, TK-004). Roles sin entrada usan MODELO_AGY. */
+const NEON = "gemini-4-neon-medium";
 const HYDROGEN = "gemini-4-hydrogen-medium";
-const MODELO_AGY_POR_ROL = { seguridad: ARGON, logica: HYDROGEN, spec: HYDROGEN };
+const MODELO_AGY_POR_ROL = { seguridad: NEON, logica: HYDROGEN, spec: HYDROGEN };
 const LIMITE_AGY = "600s";
 const INFORME_VALIDO = /^##\s*Veredicto:\s*(SIN|CON) BLOQUEANTES\s*$/im;
 const CUOTA_AGY = /quota|cuota|rate.?limit|resource.?exhausted|\b429\b/i;
@@ -142,15 +142,15 @@ export function idsDeModelos(salida) {
 }
 
 /**
- * D22: Seguridad no cae en un modelo por defecto sin que el dueño lo sepa. Ofrece Argon (preferido) e
- * Hydrogen (relevo); si Argon no está, lo dice. Nunca sustituye por otro modelo.
+ * D22: Seguridad no cae en un modelo por defecto sin que el dueño lo sepa. Ofrece Neon (preferido) e
+ * Hydrogen (relevo); si Neon no está, lo dice. Nunca sustituye por otro modelo.
  * @param {string[]} disponibles ids de `agy models`
  * @returns {{ opciones: string[], aviso: string }}
  */
 export function consultaSeguridad(disponibles) {
-  const opciones = [ARGON, HYDROGEN].filter((m) => disponibles.includes(m));
-  if (!opciones.length) throw new Error(`Seguridad: ni Argon ni Hydrogen están en \`agy models\` (D22); elige otro modelo con AGY_MODEL_SEGURIDAD y consúltalo con el dueño`);
-  return { opciones, aviso: opciones.includes(ARGON) ? "" : "Argon no está en `agy models`." };
+  const opciones = [NEON, HYDROGEN].filter((m) => disponibles.includes(m));
+  if (!opciones.length) throw new Error(`Seguridad: ni Neon ni Hydrogen están en \`agy models\` (D22); elige otro modelo con AGY_MODEL_SEGURIDAD y consúltalo con el dueño`);
+  return { opciones, aviso: opciones.includes(NEON) ? "" : "Neon no está en `agy models`." };
 }
 
 /** Respuesta a la consulta: número de opción, o sí/s si solo hay una; null si no vale. @param {string[]} opciones @param {string} respuesta */

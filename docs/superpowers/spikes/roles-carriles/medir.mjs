@@ -15,7 +15,7 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(AQUI, "../../../..");
 const ROLES = ["seguridad", "logica"];
 /** D20. Se fija por variable de entorno para que ni el entorno ni .env.local lo cambien. */
-const MODELOS = { seguridad: "gemini-4-argon-medium", logica: "gemini-4-hydrogen-medium" };
+const MODELOS = { seguridad: "gemini-4-neon-medium", logica: "gemini-4-hydrogen-medium" };
 const VALIDAS = ["ok", "modelo"];
 const LIMITE_MS = 1_500_000;
 

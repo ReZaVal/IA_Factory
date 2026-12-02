@@ -414,6 +414,13 @@ Esquema formal: `skills/ia-factory/plantillas/revision/scripts/revision/dictamen
 - **Alternativas rechazadas:** Neon (misma calidad, el dueño prefirió Hydrogen por consistencia con `D22`); un tercer intento del informe.
 - **Impacto:** `L22` pasa a mitigado. Copiar a mano `gemini.mjs` y `fabrica.mjs` a los proyectos ya instalados.
 
+### D24 — Neon reemplaza a Argon en todo el producto
+- **Decisión (S-60, 2026-12-01, dueño):** Argon ya no existe en `agy`; Neon ocupa su lugar siempre: revisor de
+  Seguridad por defecto (`MODELO_AGY_POR_ROL`) y modelo de los roles sin entrada propia (`MODELO_AGY`). La consulta
+  de `D22` se mantiene, con Neon como preferido e Hydrogen como relevo. Lógica y `spec` siguen en Hydrogen (`D20`, `D23`).
+- **Razón:** `TK-002` midió Neon en Seguridad: cumple el umbral de `T2.7` (6/6 entregas, 18/18 detecciones).
+- **Impacto:** reemplaza lo dicho de Argon en `D20` y `D22`. Los registros de medición históricos (`spikes/T2.7`) no se tocan.
+
 ## 5. Preguntas abiertas
 - [ ] **P1 — Ritmo, duración de sesión y deadline.** Provisional: 1 sesión por
   semana de 1-2 h, sin deadline (como Supervisión de Contratistas). Confirmar;

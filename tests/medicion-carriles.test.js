@@ -197,7 +197,7 @@ describe("verificar", () => {
 describe("correrUna", () => {
   const verificadores = () => {};
 
-  it.each([["seguridad", "gemini-4-argon-medium"], ["logica", "gemini-4-hydrogen-medium"]])("%s usa %s (D20) aunque el entorno pida otro modelo", (rol, modelo) => {
+  it.each([["seguridad", "gemini-4-neon-medium"], ["logica", "gemini-4-hydrogen-medium"]])("%s usa %s (D20) aunque el entorno pida otro modelo", (rol, modelo) => {
     const carpeta = temporal();
     const agy = agySimulado(carpeta);
     const meta = correrUna({ carril: "investigacion", rol, n: 1, resultados: carpeta, env: { ...agy.env, AGY_MODEL: "otro-modelo" }, verificadores });

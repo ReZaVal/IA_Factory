@@ -39,7 +39,7 @@ function revisar(rol, env = {}) {
   const r = spawnSync(process.execPath, ["scripts/revision/gemini.mjs", rol, "--tarea", "T9.1"], {
     cwd: repo,
     encoding: "utf8",
-    env: { ...process.env, AGY_BIN: path.join(raiz, "agy"), FAKE_LOG: log, GEMINI_API_KEY: "", GEMINI_MOTOR: "", AGY_REINTENTO_MS: "1", AGY_MODEL: "", AGY_MODEL_SEGURIDAD: "gemini-4-argon-medium", ...env }
+    env: { ...process.env, AGY_BIN: path.join(raiz, "agy"), FAKE_LOG: log, GEMINI_API_KEY: "", GEMINI_MOTOR: "", AGY_REINTENTO_MS: "1", AGY_MODEL: "", AGY_MODEL_SEGURIDAD: "gemini-4-neon-medium", ...env }
   });
   return { codigo: r.status, error: r.stderr, enviado: existsSync(log) ? readFileSync(log, "utf8") : "" };
 }

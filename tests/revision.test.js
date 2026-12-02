@@ -61,32 +61,32 @@ describe("forbiddenPaths", () => {
 
 describe("loadConfig", () => {
   it("por defecto usa agy con el modelo de D13, sin clave", () => {
-    expect(loadConfig({}, "")).toEqual({ motor: "agy", agy: "agy", model: "gemini-4-argon-medium", apiKey: "" });
+    expect(loadConfig({}, "")).toEqual({ motor: "agy", agy: "agy", model: "gemini-4-neon-medium", apiKey: "" });
   });
 
   it("AGY_MODEL y AGY_BIN cambian el modelo y el ejecutable; GEMINI_MODEL no aplica a agy", () => {
     expect(loadConfig({ AGY_BIN: "/x/agy" }, "AGY_MODEL=gemini-3.8-flash-medium\nGEMINI_MODEL=gemini-3.5-flash\n")).toMatchObject({ agy: "/x/agy", model: "gemini-3.8-flash-medium" });
   });
 
-  it("modelo por rol con agy (D20): Seguridad usa Argon y Lógica usa Hydrogen", () => {
-    expect(loadConfig({}, "", "seguridad").model).toBe("gemini-4-argon-medium");
+  it("modelo por rol con agy (D20): Seguridad usa Neon y Lógica usa Hydrogen", () => {
+    expect(loadConfig({}, "", "seguridad").model).toBe("gemini-4-neon-medium");
     expect(loadConfig({}, "", "logica").model).toBe("gemini-4-hydrogen-medium");
   });
 
-  it("D23 (L22): el auditor de spec usa Hydrogen, no Argon, que agy ya no ofrece", () => {
+  it("D23 (L22): el auditor de spec usa Hydrogen, no el modelo por defecto", () => {
     expect(loadConfig({}, "", "spec").model).toBe("gemini-4-hydrogen-medium");
     expect(loadConfig({ AGY_MODEL_SPEC: "otro" }, "", "spec").model).toBe("otro");
   });
 
   it("un rol sin modelo propio cae al de D13", () => {
-    expect(loadConfig({}, "", "ui").model).toBe("gemini-4-argon-medium");
+    expect(loadConfig({}, "", "ui").model).toBe("gemini-4-neon-medium");
   });
 
   it("precedencia: AGY_MODEL_<ROL> > AGY_MODEL > modelo por rol; .env.local vale igual que el entorno", () => {
     expect(loadConfig({ AGY_MODEL: "global" }, "", "logica").model).toBe("global");
     expect(loadConfig({ AGY_MODEL: "global", AGY_MODEL_LOGICA: "propio" }, "", "logica").model).toBe("propio");
     expect(loadConfig({}, "AGY_MODEL_SEGURIDAD=desde-env-local\n", "seguridad").model).toBe("desde-env-local");
-    expect(loadConfig({ AGY_MODEL_LOGICA: "propio" }, "", "seguridad").model).toBe("gemini-4-argon-medium");
+    expect(loadConfig({ AGY_MODEL_LOGICA: "propio" }, "", "seguridad").model).toBe("gemini-4-neon-medium");
   });
 
   it("el modelo por rol no aplica al motor api", () => {
@@ -243,11 +243,11 @@ const INFORME = "## Veredicto: SIN BLOQUEANTES\n\n## Hallazgos\n";
 const resultado = (r) => `{"event":"init"}\n${JSON.stringify({ event: "result", result: r })}\n`;
 
 describe("argsAgy: revisor sin herramientas de escritura (learn.md L8)", () => {
-  const args = argsAgy("gemini-4-argon-medium");
+  const args = argsAgy("gemini-4-neon-medium");
 
   it("siempre en modo plan, con el modelo fijado y sin saltarse permisos", () => {
     expect(args[args.indexOf("--mode") + 1]).toBe("plan");
-    expect(args[args.indexOf("--model") + 1]).toBe("gemini-4-argon-medium");
+    expect(args[args.indexOf("--model") + 1]).toBe("gemini-4-neon-medium");
     expect(args).not.toContain("--dangerously-skip-permissions");
   });
 
@@ -331,8 +331,8 @@ describe("pedirConReintentos con errores sin código HTTP (agy)", () => {
   });
 });
 
-describe("relevo de Seguridad (D22): siempre se consulta entre Argon y Hydrogen", () => {
-  const ARGON = "gemini-4-argon-medium";
+describe("relevo de Seguridad (D22): siempre se consulta entre Neon y Hydrogen", () => {
+  const NEON = "gemini-4-neon-medium";
   const HYDROGEN = "gemini-4-hydrogen-medium";
 
   it("modeloExplicito: AGY_MODEL_<ROL> > AGY_MODEL; vacío si el dueño no eligió; .env.local vale", () => {
@@ -348,27 +348,27 @@ describe("relevo de Seguridad (D22): siempre se consulta entre Argon y Hydrogen"
     expect(idsDeModelos(salida)).toEqual(["gemini-4-neon-medium", "gemini-4-hydrogen-medium"]);
   });
 
-  it("con Argon e Hydrogen disponibles ofrece los dos, Argon primero", () => {
-    const c = consultaSeguridad([HYDROGEN, ARGON, "otro"]);
-    expect(c.opciones).toEqual([ARGON, HYDROGEN]);
+  it("con Neon e Hydrogen disponibles ofrece los dos, Neon primero", () => {
+    const c = consultaSeguridad([HYDROGEN, NEON, "otro"]);
+    expect(c.opciones).toEqual([NEON, HYDROGEN]);
     expect(c.aviso).toBe("");
   });
 
-  it("sin Argon avisa de que no está y ofrece solo Hydrogen", () => {
+  it("sin Neon avisa de que no está y ofrece solo Hydrogen", () => {
     const c = consultaSeguridad([HYDROGEN]);
     expect(c.opciones).toEqual([HYDROGEN]);
-    expect(c.aviso).toMatch(/Argon no está/);
+    expect(c.aviso).toMatch(/Neon no está/);
   });
 
   it("sin ninguno de los dos falla con un mensaje claro: no sustituye en silencio", () => {
-    expect(() => consultaSeguridad(["gemini-4-neon-medium"])).toThrow(/ni Argon ni Hydrogen/);
+    expect(() => consultaSeguridad(["otro"])).toThrow(/ni Neon ni Hydrogen/);
   });
 
   it("elegirOpcion: número válido; con una sola opción, sí/s; lo demás es null", () => {
-    expect(elegirOpcion([ARGON, HYDROGEN], "2")).toBe(HYDROGEN);
-    expect(elegirOpcion([ARGON, HYDROGEN], " 1 ")).toBe(ARGON);
-    expect(elegirOpcion([ARGON, HYDROGEN], "3")).toBeNull();
-    expect(elegirOpcion([ARGON, HYDROGEN], "")).toBeNull();
+    expect(elegirOpcion([NEON, HYDROGEN], "2")).toBe(HYDROGEN);
+    expect(elegirOpcion([NEON, HYDROGEN], " 1 ")).toBe(NEON);
+    expect(elegirOpcion([NEON, HYDROGEN], "3")).toBeNull();
+    expect(elegirOpcion([NEON, HYDROGEN], "")).toBeNull();
     expect(elegirOpcion([HYDROGEN], "sí")).toBe(HYDROGEN);
     expect(elegirOpcion([HYDROGEN], "s")).toBe(HYDROGEN);
     expect(elegirOpcion([HYDROGEN], "no")).toBeNull();

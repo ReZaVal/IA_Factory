@@ -40,7 +40,7 @@ function revisor(args, env = {}) {
   const r = spawnSync(process.execPath, ["scripts/revision/gemini.mjs", ...args], {
     cwd: repo,
     encoding: "utf8",
-    env: { ...process.env, AGY_BIN: path.join(raiz, "agy"), FAKE_LOG: log, FAKE_REPO: repo, GEMINI_API_KEY: "", GEMINI_MOTOR: "", AGY_REINTENTO_MS: "1", AGY_MODEL: "", AGY_MODEL_SEGURIDAD: "gemini-4-argon-medium", ...env }
+    env: { ...process.env, AGY_BIN: path.join(raiz, "agy"), FAKE_LOG: log, FAKE_REPO: repo, GEMINI_API_KEY: "", GEMINI_MOTOR: "", AGY_REINTENTO_MS: "1", AGY_MODEL: "", AGY_MODEL_SEGURIDAD: "gemini-4-neon-medium", ...env }
   });
   return { codigo: r.status, salida: r.stdout, error: r.stderr };
 }
@@ -73,9 +73,9 @@ describe("gemini.mjs con motor agy", () => {
     expect(r.error).not.toMatch(/GEMINI_API_KEY/);
     expect(r.codigo).toBe(0);
     const [l] = llamadas();
-    expect(l.args).toEqual(expect.arrayContaining(["--mode", "plan", "--model", "gemini-4-argon-medium"]));
+    expect(l.args).toEqual(expect.arrayContaining(["--mode", "plan", "--model", "gemini-4-neon-medium"]));
     expect(JSON.parse(l.entrada).message.content).toMatch(/SECRETO-DEL-DIFF/);
-    expect(readFileSync(informe(), "utf8")).toMatch(/modelo: agy\/gemini-4-argon-medium/);
+    expect(readFileSync(informe(), "utf8")).toMatch(/modelo: agy\/gemini-4-neon-medium/);
   });
 
   it("corre fuera del repo: agy no ve .env.local ni el árbol", () => {
@@ -173,7 +173,7 @@ describe("gemini.mjs con motor agy", () => {
   });
 
   describe("relevo de Seguridad (D22)", () => {
-    const AMBOS = "gemini-4-argon-medium\tArgon\ngemini-4-hydrogen-medium\tHydrogen\n";
+    const AMBOS = "gemini-4-neon-medium\tNeon\ngemini-4-hydrogen-medium\tHydrogen\n";
     const SOLO_HYDROGEN = "gemini-4-hydrogen-medium\tHydrogen\n";
     const SIN_ELEGIR = { AGY_MODEL_SEGURIDAD: "" };
 
@@ -181,16 +181,16 @@ describe("gemini.mjs con motor agy", () => {
       const r = revisor(["seguridad", "--tarea", "T9.1"], { ...SIN_ELEGIR, FAKE_MODELOS: AMBOS });
       expect(r.codigo).toBe(1);
       expect(r.error).toMatch(/AGY_MODEL_SEGURIDAD/);
-      expect(r.error).toMatch(/gemini-4-argon-medium/);
+      expect(r.error).toMatch(/gemini-4-neon-medium/);
       expect(r.error).toMatch(/gemini-4-hydrogen-medium/);
       expect(llamadas()).toHaveLength(0);
       expect(existsSync(informe())).toBe(false);
     });
 
-    it("Argon no está: lo dice y no usa Hydrogen sin que el dueño lo confirme", () => {
+    it("Neon no está: lo dice y no usa Hydrogen sin que el dueño lo confirme", () => {
       const r = revisor(["seguridad", "--tarea", "T9.1"], { ...SIN_ELEGIR, FAKE_MODELOS: SOLO_HYDROGEN });
       expect(r.codigo).toBe(1);
-      expect(r.error).toMatch(/Argon no está/);
+      expect(r.error).toMatch(/Neon no está/);
       expect(r.error).toMatch(/AGY_MODEL_SEGURIDAD=gemini-4-hydrogen-medium/);
       expect(llamadas()).toHaveLength(0);
     });

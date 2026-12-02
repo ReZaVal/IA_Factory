@@ -24,7 +24,7 @@ plan. Error detectado → `learn.md` antes de corregirlo.
   fases 1-4 están ✅; solo quedan las postergadas (`T6.1`, `T6.2`, Fase 7).
   Antes de abrir una tarea nueva, el dueño elige cuál. El historial sesión a
   sesión está en `planner.md §6`; las decisiones (`D1`-`D21`), en `memoria.md §3`.
-- **Revisores (`D20`, provisional):** Argon en Seguridad, Hydrogen en Lógica,
+- **Revisores (`D20`, provisional):** Neon en Seguridad (`D24`), Hydrogen en Lógica,
   cableado por rol (S-40) y verificado con llamadas reales a `agy` (S-41).
   `automerge` sigue apagado.
 - **Pendiente de probar:**
@@ -35,7 +35,7 @@ plan. Error detectado → `learn.md` antes de corregirlo.
   (`radio` informa); no revisa dictámenes. El bloqueo por dictamen faltante o
   alterado está en el gatekeeper (`integrar.mjs`), no en CI como pide el criterio
   de salida. Falta que el dueño decida: llevarlo a CI o ajustar el criterio.
-- **Errores abiertos (`learn.md`):** `L21` (Argon ya no está en `agy`: Seguridad falla con el modelo por
+- **Errores abiertos (`learn.md`):** `L21` (Argon ya no existe; Neon lo reemplaza, `D24`; antes Seguridad fallaba con el modelo por
   defecto), `L6`, `L12`; `L9` mitigado. (`L20` ✅, S-44.)
 - **Del dueño:** `P1`, `P4`, `P5`. Sin registro revisado de visto bueno para la
   lista de rutas de núcleo (S-23) ni para la constitución de investigación (S-31).
@@ -43,7 +43,7 @@ plan. Error detectado → `learn.md` antes de corregirlo.
   (`docs/superpowers/spikes/roles-carriles/plan.md`): criterio aprobado y `medir.mjs` listo (S-45); control de DOI
   falso ✅ (S-46); `TK-001` paró sin corridas
   válidas (S-47, `L21`); relevo de Seguridad: `TK-002` midió Neon y Hydrogen (S-48);
-  el dueño eligió Hydrogen y consultar siempre Hydrogen o Argon (`D22`, S-49); cableado en `gemini.mjs` (S-50). Los 3 repos de prueba ya traen la fábrica actual y Hydrogen (S-51). Los repos de prueba tienen una copia
+  el dueño eligió Hydrogen y consultar siempre Hydrogen o Neon (`D22`, `D24`, S-49); cableado en `gemini.mjs` (S-50). Los 3 repos de prueba ya traen la fábrica actual y Hydrogen (S-51). Los repos de prueba tienen una copia
   anterior de la fábrica.
 
 ## Mapa de extractos por fase
