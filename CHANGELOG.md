@@ -1,6 +1,9 @@
 # Changelog
 
 ## 1.1.0 — en desarrollo
+- **Carril investigación, rescatado de una rama vieja:** plantilla `dominio-investigacion.md` (se instala con el carril; el
+  material de los revisores ya la leía y no existía); los roles piden rutas relativas en las sondas; `revision.md`
+  documenta `FABRICA_PERMITIDOS` para los verificadores del corpus.
 - **Revisor de código por Gemini Hydrogen (`T1.17`, `D28`):** `revisor-codigo` deja de ser un agente de Claude y pasa a ser
   el rol Gemini `codigo` (`scripts/revision/roles/codigo.md`, modelo `gemini-4-hydrogen-medium`, `AGY_MODEL_CODIGO` lo cambia).
   El `aprobador` sigue en Opus. **Actualiza los proyectos ya instalados:** copia `gemini.mjs` y `fabrica.mjs`, añade

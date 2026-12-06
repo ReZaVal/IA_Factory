@@ -35,6 +35,7 @@ function proyecto(carril, base = {}) {
   const git = (...args) => execFileSync("git", args, { cwd: repo, env: { ...process.env, ...ENV_GIT } });
   git("init", "--quiet", "-b", "main");
   execFileSync(path.resolve(import.meta.dirname, "../instalar.sh"), [repo, "--carril", carril, ...(carril === "investigacion" ? ["--c14", "regla de prueba"] : [])], { encoding: "utf8" });
+  rmSync(path.join(repo, "dominio-investigacion.md"), { force: true }); // la plantilla se instala; cada test decide si existe
   for (const [rel, texto] of Object.entries(base)) escribir(rel, texto);
   escribir("src/a.txt", "original\n");
   git("add", ".");
