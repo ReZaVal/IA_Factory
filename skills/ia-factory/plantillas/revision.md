@@ -291,7 +291,9 @@ Formato común de informes: `scripts/revision/roles/_formato.md`
   algo que va al prompt (archivo nuevo, spec, `planner.md`, constitución, roles,
   matriz o material del carril) es un enlace simbólico. No detecta enlaces duros
   ni secretos copiados dentro de un archivo normal.
-  Antes de enviar código privado o de clientes, revisa los términos de tu
+  **Solo proyectos personales (`D17`):** no uses `agy` con código de clientes ni de terceros ni con
+  información confidencial; con una cuenta Google personal, Google puede usar y revisar lo que envías.
+  Antes de enviar código privado, revisa los términos de tu
   plan: con la capa gratuita de la API, Google puede usar el contenido para
   mejorar sus productos.
 - `.env.local` de ejemplo (todo opcional con `agy`):

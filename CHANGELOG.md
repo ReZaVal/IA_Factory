@@ -1,6 +1,14 @@
 # Changelog
 
 ## 1.1.0 — en desarrollo
+- **Aviso de uso personal (`D17`):** `README.md`, `revision.md ## 6` e `instalar.sh` dicen que IA Factory es para proyectos
+  personales y no para código de clientes (los revisores Gemini van por `agy` con cuenta personal). Tabla de roles del
+  README al día con `D24`/`D28`.
+- **Probador a Sonnet y auditor de spec a Neon (`D28`):** `probador.md` usa `claude-sonnet-5-5` y `gemini.mjs` corre el
+  rol `spec` con `gemini-4-neon-medium` (antes Hydrogen). **Actualiza los proyectos ya instalados:** copia `gemini.mjs` y
+  cambia `model:` en `probador.md`.
+- **El constructor pasa a Sonnet (`D27`):** `.claude/agents/constructor.md` usa `claude-sonnet-5-5` (antes Opus); su
+  revisor, Hydrogen en Lógica, no cambia. **Actualiza los proyectos ya instalados:** cambia `model:` en su `constructor.md`.
 - **Constitución de investigación aprobada (`D26`):** estilo de cita por defecto APA 7; `C14` se decide al instalar el carril.
   **`instalar.sh --carril investigacion` exige `--c14 "<texto>"`** (o lo pregunta en terminal) y escribe la regla en
   `constitucion-investigacion.md`; sin ella no instala.

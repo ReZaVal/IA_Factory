@@ -48,10 +48,10 @@ const MAX_ESPERA_MS = 90_000;
 const INTENTOS_INFORME = 2;
 const MOTORES = ["agy", "api"];
 const MODELO_AGY = "gemini-4-neon-medium";
-/** Modelo `agy` por rol (D20, D23, D24): Neon en Seguridad, Hydrogen en Lógica y spec. Roles sin entrada usan MODELO_AGY. */
+/** Modelo `agy` por rol (D20, D23, D24): Neon en Seguridad y spec (D28), Hydrogen en Lógica. Roles sin entrada usan MODELO_AGY. */
 const NEON = "gemini-4-neon-medium";
 const HYDROGEN = "gemini-4-hydrogen-medium";
-const MODELO_AGY_POR_ROL = { seguridad: NEON, logica: HYDROGEN, spec: HYDROGEN };
+const MODELO_AGY_POR_ROL = { seguridad: NEON, logica: HYDROGEN, spec: NEON };
 const LIMITE_AGY = "600s";
 const INFORME_VALIDO = /^##\s*Veredicto:\s*(SIN|CON) BLOQUEANTES\s*$/im;
 const CUOTA_AGY = /quota|cuota|rate.?limit|resource.?exhausted|\b429\b/i;

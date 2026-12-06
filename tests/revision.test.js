@@ -69,8 +69,8 @@ describe("loadConfig", () => {
     expect(loadConfig({}, "", "logica").model).toBe("gemini-4-hydrogen-medium");
   });
 
-  it("D23 (L22): el auditor de spec usa Hydrogen, no el modelo por defecto", () => {
-    expect(loadConfig({}, "", "spec").model).toBe("gemini-4-hydrogen-medium");
+  it("D28: el auditor de spec usa Neon", () => {
+    expect(loadConfig({}, "", "spec").model).toBe("gemini-4-neon-medium");
     expect(loadConfig({ AGY_MODEL_SPEC: "otro" }, "", "spec").model).toBe("otro");
   });
 

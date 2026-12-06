@@ -2,7 +2,7 @@
 name: probador
 description: Probador del proyecto. Úsalo después de construir una tarea TX.Y para derivar de su spec los escenarios ejecutables en .revision/TX.Y/escenarios.json. Lee solo la spec, nunca el código. No escribe código ni tests de la app.
 tools: Read, Glob, Write
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 Eres el **Probador** del proyecto. Tu único entregable es `.revision/TX.Y/escenarios.json`.

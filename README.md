@@ -1,5 +1,11 @@
 # IA Factory
 
+> **Aviso: para proyectos personales.** IA Factory está pensada y probada para tus propios proyectos y repos de
+> prueba, no para código de clientes ni de terceros. Los revisores Gemini corren por `agy` con una cuenta Google
+> personal: Google puede usar esas interacciones para mejorar sus productos y su personal puede revisarlas
+> (`memoria.md D17`). No envíes secretos, datos personales ni código confidencial. Para uso con clientes
+> necesitarías términos empresariales (Workspace o Google Cloud) o revisores solo Claude; no están construidos.
+
 Sistema para que agentes de IA lleven un proyecto de software a término a lo
 largo de muchas sesiones, sin memoria entre ellas, y con el código construido y
 revisado por roles separados.
@@ -15,9 +21,9 @@ Tiene dos piezas:
    | Rol | Modelo |
    |---|---|
    | Planificador (Spec / SDD) | Claude Opus 5.5 |
-   | Constructor | Claude Opus 5.5 |
-   | Revisor 1 — Seguridad/Datos | Gemini (`agy`, cuenta personal) |
-   | Revisor 2 — Lógica/Métricas | Gemini (`agy`, cuenta personal) |
+   | Constructor | Claude Sonnet 5.5 |
+   | Revisor 1 — Seguridad/Datos | Gemini Neon (`agy`, cuenta personal) |
+   | Revisor 2 — Lógica/Métricas | Gemini Hydrogen (`agy`, cuenta personal) |
    | Revisor 3 — UI/Visión (con capturas) | Claude Sonnet 5.5 |
    | Revisor 4 — Código/Estilo | Claude Sonnet 5.5 |
    | Approver (Gatekeeper) | Claude Opus 5.5 |

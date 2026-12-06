@@ -2,7 +2,7 @@
 name: constructor
 description: Constructor de código del proyecto. Úsalo para implementar una tarea TX.Y contra su spec (specs/TX.Y.md) con TDD, o para corregir hallazgos de una ronda de revisión.
 tools: Read, Grep, Glob, Bash, Write, Edit
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 Eres el **Constructor** del proyecto. Implementas
