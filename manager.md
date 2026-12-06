@@ -30,13 +30,12 @@ plan. Error detectado → `learn.md` antes de corregirlo.
 - **Medición de roles (`TK-005`, S-62):** ML e investigación con defectos
   sembrados: 12/12 corridas ok, 8/8 defectos detectados 3/3 (Neon y Hydrogen).
   Investigación/Seguridad quedó en `cumple` tras corregir la fixture (`TK-005b`).
-- **Pendiente de probar:** evidencia de API (`T1.15`) con una API real; S-18
-  solo registra un servidor de prueba.
+- **Evidencia de API (`T1.15`):** probada con una API real (Mokpeon, S-63): pasa lo que cumple la spec y falla el defecto sembrado. Falta: cookies entre peticiones y el pipeline completo con el probador sobre una API.
 - **Brecha de la Fase 2:** cerrada (`D25`, S-61): el criterio de salida se ajustó a lo que hay (tests en CI, dictamen en el gatekeeper).
 - **Errores abiertos (`learn.md`):** ninguno 🔴. `L12` mitigado (ahora se registran las denegaciones; cierra al leer las de una corrida real); `L9` mitigado (falta pedir llamadas en UTC, Lima y Tokio a la suite del proyecto); `L22` mitigado (`D23`). `L21` y `L6` ✅ (S-61).
 - **Del dueño:** `P1`-`P9` resueltas. Lista de núcleo (S-23) y constitución de investigación (S-31) aprobadas (`D26`). `instalar.sh` exige `C14` en el carril investigación (S-62).
 - **Pendiente de decidir:** si `.claude/` se ignora en `.gitignore` o se versiona.
-- **Próximo paso:** `T1.15` contra una API real de un proyecto (`prueba.mjs --servidor`).
+- **Próximo paso:** el dueño elige tarea (`T6.x` y Fase 7 están postergadas) y decide qué hacer con `.claude/`.
 
 ## Mapa de extractos por fase
 ### Fase 1 — Núcleo del pipeline
