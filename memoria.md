@@ -87,7 +87,7 @@ Contraste con IA Factory 1.0. Observaciones, no decisiones.
 - **Alternativas rechazadas:** solo software.
 - **Impacto:** fases 3-5 del plan; software primero porque ya tiene base.
 
-### D6 — OpenAI (Codex) queda fuera por ahora
+### D6 — OpenAI (Codex) queda fuera por ahora _(reemplazada por `D27`)_
 - **Decisión:** Gemini sigue como Revisor 1 en todos los carriles; Codex entra
   en una fase posterior.
 - **Razón:** el usuario no tiene aún clave de OpenAI (S-01).
@@ -440,6 +440,36 @@ Esquema formal: `skills/ia-factory/plantillas/revision/scripts/revision/dictamen
 - **Instalación (S-62):** `instalar.sh --carril investigacion` exige `--c14 <texto>` (pregunta en terminal si falta; sin terminal falla antes de copiar) y reemplaza el hueco de `C14`.
 - **Alternativas rechazadas:** acotar el patrón de acceso (`auth|session|token…`) para evitar falsos positivos; IEEE por defecto.
 - **Impacto:** `constitucion-investigacion.md` (estilo APA 7, nota de `C14`). Rutas de núcleo de ML/investigación: por `nucleo.json`.
+
+### D27 — OpenAI se descarta del plan; queda como proveedor opcional configurable
+- **Decisión (S-64, 2026-12-05, dueño):** OpenAI/Codex sale del plan: se retiran `T6.1` y `T6.2` y la Fase 6 (el ID no
+  se reutiliza). Queda como opción que otro usuario puede configurar él mismo; la fábrica no escribe el adaptador ni
+  pide clave. Además, el usuario debe poder **ver los modelos disponibles y asignar el modelo de cada rol** (todos:
+  revisores Gemini `spec`/`seguridad`/`logica` y agentes de Claude `constructor`, `probador`, `aprobador`,
+  `revisor-ui`, `revisor-codigo`) → nueva tarea `T1.16`.
+- **Modelos por rol (S-64, dueño):** quien escribe código (`constructor`) usa **Sonnet** (`claude-sonnet-5-5`) y su
+  revisor es **Hydrogen** (revisor de Lógica, `D20`, ya era el defecto). Antes `constructor` era Opus. `planificador`,
+  `probador` y `aprobador` siguen en Opus; `revisor-codigo` y `revisor-ui`, en Sonnet. `T1.16` incluye `planificador`.
+- **Razón:** el dueño no usa OpenAI; preparar la interfaz es barato, mantener un adaptador sin uso no.
+- **Alternativas rechazadas:** dejar la Fase 6 postergada (`D6`); escribir el adaptador sin clave con que probarlo.
+- **Impacto:** reemplaza `D6`. `revision.md ## 6` documentará cómo añadir un proveedor. `D7` (ingesta asíncrona) sigue
+  postergada. Las asignaciones se guardan en `.env.local` (no versionado); los defectos de `D20`/`D23`/`D24` no cambian.
+
+### D28 — Modelo por rol: Sonnet construye y prueba, Neon audita spec y seguridad, Hydrogen revisa lógica
+- **Decisión (S-64, 2026-12-05, dueño):** `constructor` y `probador` → Sonnet (`claude-sonnet-5-5`); revisor de
+  Lógica → Hydrogen (revisa al constructor); auditor de spec (planificación) y Seguridad → Neon. **Hecho:**
+  `constructor.md` y `probador.md` a Sonnet; `MODELO_AGY_POR_ROL.spec` pasa de Hydrogen a Neon (reemplaza lo de `D23`
+  sobre el modelo; lo demás de `D23` sigue). **Pedido, no hecho:** `aprobador` y `revisor-codigo` → Hydrogen.
+- **Confirmado (S-64, dueño):** `aprobador` → Hydrogen, y **el script de la fábrica corre los tests** y se los pasa
+  (`H6`: no confiar en que el agente los corra); `revisor-codigo` → Hydrogen como rol Gemini nuevo; `planificador`
+  sigue en Opus y su revisor (el auditor de spec) es Neon. Todo ello es la tarea `T1.17`.
+- **Por qué no se hizo aún:** hoy son agentes de Claude (`claude -p --agent`); Hydrogen solo corre por `agy` como
+  revisor Gemini. El aprobador corre la suite de tests con Bash y lee el dictamen; pasarlo a Gemini exige roles
+  nuevos en `gemini.mjs`, prompts y cambios en `fabrica.mjs`/`gatekeeper.mjs`. Es una tarea nueva, y el aprobador es
+  la última barrera antes del merge: se diseña con el dueño. `D17` (`agy` solo en proyectos propios) aplica igual.
+- **Alternativas rechazadas:** cambiar aprobador/revisor-codigo a ciegas sin comprobar que Gemini pueda ejecutar los tests.
+- **Impacto:** `planificador` sigue en Opus. `T1.16` debe listar los 6 agentes de Claude y los
+  3-5 roles Gemini según lo instalado. **Actualiza los proyectos ya instalados:** copia `gemini.mjs` y los `.md` de agentes.
 
 ## 5. Preguntas abiertas
 - [x] **P1 — Ritmo, duración de sesión y deadline.** Provisional: 1 sesión por

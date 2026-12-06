@@ -15,14 +15,14 @@ solo su `Dn`. Un cambio de plan se actualiza aquí, no en `memoria.md`.
 ## 2. Resumen en números
 | Fase | Tareas | Ses. | Ventana referencial |
 |---|---|---|---|
-| 1 — Núcleo del pipeline | 15 | 15 | 2026-11-09 → 2026-12-21 |
+| 1 — Núcleo del pipeline | 17 | 17 | 2026-11-09 → 2026-12-21 |
 | 2 — Gatekeeper y auto-merge | 7 | 7 | 2026-12-28 → 2027-02-01 |
 | 3 — Carril ML | 4 | 4 | 2027-02-08 → 2027-03-01 |
 | 4 — Carril investigación | 5 | 5 | 2027-03-08 → 2027-04-05 |
 | 5 — Carril multimedia (retirada, `D21`) | — | — | fuera del proyecto |
-| 6 — Codex (postergada, `D6`) | 2 | 2 | cuando haya clave de OpenAI |
+| 6 — Codex (retirada, `D27`) | — | — | fuera del plan; proveedor opcional |
 | 7 — Ingesta asíncrona (postergada, `D7`) | 5 | 5 | sin fecha |
-| **Total fases 1-4** | **31** | **31** | **tareas ✅ al 2026-11-29** |
+| **Total fases 1-4** | **33** | **33** | **tareas ✅ al 2026-11-29** |
 
 ### Convención
 `TX.Y` = tarea; `S-NN` = sesión. ⬜ pendiente · 🟡 en curso · ✅ hecha ·
@@ -61,6 +61,8 @@ Dueño: `skills/ia-factory/SKILL.md`. Criterio de salida (`manager.md`).
 | ✅ T1.13 | Modo grupo y parada | T1.12 | 1 | spec de evidencia §10 | `fabrica.mjs`, `planner.md` (plantilla, «Grupos»), `revision.md`, `tests/` | Grupo de dos tareas: se detiene una vez y solo entonces propone commits |
 | ✅ T1.14 | Roles de seguridad y UI con su evidencia | T1.13 | 1 | spec de evidencia §5, §8-§9, `D16` | roles, `revisor-ui.md`, `evidencia.mjs`, `sondas.mjs`, `gemini.mjs`, `fabrica.mjs`, `pagina.mjs`, `capturas.sh`, `tests/` | Informe de seguridad sin lista de lo probado → rechazado |
 | ✅ T1.15 | Evidencia de API: peticiones y respuestas reales contra el servidor del worktree (`D16`) | T1.14 | 1 | spec de evidencia §8, `D16` | `prueba.mjs`, `probador.md`, `pagina.mjs`, `tests/` | Escenario de API con respuesta distinta a la spec → falla la ronda; la página muestra petición y respuesta |
+| ⬜ T1.16 | Comando de roles: listar los modelos disponibles y asignar el modelo de cada rol (revisores Gemini y agentes de Claude, incl. `planificador`; roles según lo instalado) | T1.15 | 1 | `D27`, `revision.md ## 6` | `scripts/revision/roles.mjs`, `gemini.mjs` (`loadConfig`), `fabrica.mjs`, `.claude/agents/`, `instalar.sh`, `revision.md`, `tests/` | `listar` muestra modelos y asignación actual con su origen; `asignar <rol> <modelo>` valida contra la lista y escribe `.env.local`; sin cambios, los defectos de `D20`/`D24` siguen; `revision.md ## 6` explica cómo añadir un proveedor extra |
+| ⬜ T1.17 | `aprobador` y `revisor-codigo` pasan a Hydrogen por `agy` (`D28`): `revisor-codigo` como rol Gemini nuevo; el dictamen del `aprobador` lo emite Gemini y `fabrica.mjs` corre los tests y se los entrega | T1.16 | 1-2 | `D28`, `D17`, `H6`, `D20` | `gemini.mjs` (`ROLES`, `MODELO_AGY_POR_ROL`), `roles/`, `fabrica.mjs`, `gatekeeper.mjs`, `.claude/agents/aprobador.md`, `revisor-codigo.md`, `revision.md`, `tests/` | Un dictamen con tests rojos sigue rechazado por el gatekeeper aunque Hydrogen apruebe; informe de código y dictamen en el formato de `_formato.md`/esquema; prueba con `agy` real en repo de prueba |
 
 **Riesgo de la fase:** `claude -p` en modo no interactivo puede no tener los
 mismos permisos/herramientas que la sesión principal; si bloquea, el
@@ -101,11 +103,9 @@ en un mismo proyecto los nombres chocarían. Resuelto en `T3.2`: roles ML en `ro
 ### Fase 5 — Carril multimedia (retirada, `D21`)
 Sale del proyecto por decisión del dueño (S-37). Las tareas `T5.1`-`T5.5` se eliminan; el ID `Fase 5` no se reutiliza.
 
-### Fase 6 — Codex como Revisor 1 (postergada, `D6`) ⬜
-| ID | Tarea | Dep. | Ses. | Criterio de salida |
-|---|---|---|---|---|
-| ⬜ T6.1 | Adaptador OpenAI en el script de revisores | clave de OpenAI | 1 | Mismo formato de informe |
-| ⬜ T6.2 | Enrutamiento por carril (Codex en software/ML) | T6.1 | 1 | Matriz de la propuesta §4 |
+### Fase 6 — Codex (retirada, `D27`)
+Sale del plan por decisión del dueño (S-64). `T6.1` y `T6.2` se eliminan; el ID `Fase 6` no se reutiliza.
+OpenAI queda como proveedor opcional que otro usuario configura (ver `T1.16`).
 
 ### Fase 7 — Ingesta asíncrona (postergada, `D7`) ⬜
 Se detalla al activarse: webhooks (Sentry, GitHub issues), cola, motor `.rsc/`,
@@ -194,6 +194,7 @@ repos privados; (3) los carriles 3-5 dependen de tener proyectos de prueba
 | S-61 | 2026-12-02 | — | ✅ | Cierre de pendientes: `P1/P4/P5` (`D25`), criterio de salida de la Fase 2 ajustado, `L6` y `L12` (visto en vivo: `corrida-1/` y `denegaciones.md`), `L21`. PR #1 de ML corregido, `fabrica.yml` a pip+pytest y mergeado. Investigación `T1.1`: 1.ª corrida CAMBIOS REQUERIDOS por `npm` de Windows en WSL (no era la tarea); con el `npm` de Linux en el PATH, 2.ª corrida **APROBADO** en ronda 1 (suite 14/14, corpus y DOI ok, Neon/Hydrogen sin bloqueantes, 10 sondas/1 reproducida). Criterios «sin escenario» (3, 6, 7, 13, 14; antes 7, 8, 14): informativo, no falla; los elige el probador y varían por corrida (suelen ser los que operan sobre archivos temporales). `TK-005` listo para Agy | **Dueño: pasar `TK-005` a Agy; decidir núcleo (S-23) y constitución investigación (S-31); T1.15** |
 | S-62 | 2026-12-02 | — | ✅ | Dueño aprueba la lista de núcleo del carril software y la constitución de investigación (`D26`): APA 7 por defecto, `C14` se decide al instalar. `TK-005` ejecutado por Agy: 12/12 corridas ok, 8/8 defectos sembrados detectados 3/3 (ML y investigación, Neon y Hydrogen). Investigación/Seguridad quedó en `revisar` por 3 candidatos a falso positivo; leídos: es el mismo hallazgo en las 3 corridas (HIGH «`verificado:` vacío» en las fichas del corpus, que la fixture deja vacío a propósito: lo escribe `verificar-doi.mjs --registrar` y el DOI sí salió verificado). Se trata como falso positivo benigno por la fixture, no por el rol; el hallazgo extra de la corrida 3 (8.90 vs 8.10) es el defecto R3, real. Corregida la fixture (`verificado: 2026-11-09`) y repetidas las 3 corridas (`TK-005b`): 0 candidatos, R1/R2 3/3, celda en `cumple` | **T1.15** |
 | S-63 | 2026-12-05 | T1.15 | ✅ | Evidencia de API probada con una API real: Mokpeon (Express 5, en memoria; copia en carpeta temporal, sin tocar el original) vía `correrApi` y `FABRICA_SERVIDOR="node index.js"`. 7 peticiones en 3 escenarios (GET/POST, JSON, `cuerpo`, `cuerpoContiene`, cabeceras, 302 sin seguir redirección, 404): las 6 que cumplían la spec pasaron y la sembrada (esperaba 400, obtuvo 404) falló la ronda con el motivo y el `curl` para repetirla; el servidor se apagó (sin proceso ni puerto huérfano). Único roce: Mokpeon fija el puerto 8080 en vez de leer `$PORT` (se parchó la copia; el proyecto debe leer `PORT` o envolver el comando). **Falta:** sesiones/cookies entre peticiones y sondas de Seguridad/Lógica con `peticiones` (de S-18); no se corrió el pipeline completo con el probador (modelo) sobre esta API | **Dueño: elegir tarea (T6.x/Fase 7 postergadas) y decidir `.claude/`** |
+| S-64 | 2026-12-05 | — | ✅ | Dueño descarta OpenAI (`D27`, reemplaza `D6`): se retiran `T6.1`/`T6.2` y la Fase 6; queda como proveedor opcional. Explicada la Fase 7 (sigue postergada). Nueva `T1.16`: comando de roles para listar modelos y asignarlos a todos los roles. Solo documentación; luego cambios de modelo por rol (`D28`: constructor y probador a Sonnet, spec a Neon) y nueva `T1.17` | **Dueño: abrir `T1.16`/`T1.17`; decidir `.claude/` en `manager.md` (ya se ignora en `54f34ab`)** |
 
 ## 7. Cómo se mantiene vivo
 Al cerrar tarea: ✅ + fila en §6. Al cerrar fase: recalcular §2 y §5, colapsar

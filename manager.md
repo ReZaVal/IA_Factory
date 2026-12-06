@@ -21,9 +21,9 @@ plan. Error detectado → `learn.md` antes de corregirlo.
 
 ## Contexto activo
 - **En qué estoy (S-62, 2026-12-02):** no hay fase activa. Las tareas de las
-  fases 1-4 están ✅; solo quedan las postergadas (`T6.1`, `T6.2`, Fase 7).
+  fases 1-4 están ✅; quedan `T1.16` (comando de roles, `D27`) y `T1.17` (aprobador y revisor de código a Hydrogen, `D28`) y la Fase 7 postergada.
   Antes de abrir una tarea nueva, el dueño elige cuál. El historial sesión a
-  sesión está en `planner.md §6`; las decisiones (`D1`-`D26`), en `memoria.md §3`.
+  sesión está en `planner.md §6`; las decisiones (`D1`-`D28`), en `memoria.md §3`.
 - **Revisores (`D20`, provisional):** Neon en Seguridad (`D24`), Hydrogen en Lógica,
   cableado por rol (S-40) y verificado con llamadas reales a `agy` (S-41).
   `automerge` sigue apagado.
@@ -35,7 +35,7 @@ plan. Error detectado → `learn.md` antes de corregirlo.
 - **Errores abiertos (`learn.md`):** ninguno 🔴. `L12` mitigado (ahora se registran las denegaciones; cierra al leer las de una corrida real); `L9` mitigado (falta pedir llamadas en UTC, Lima y Tokio a la suite del proyecto); `L22` mitigado (`D23`). `L21` y `L6` ✅ (S-61).
 - **Del dueño:** `P1`-`P9` resueltas. Lista de núcleo (S-23) y constitución de investigación (S-31) aprobadas (`D26`). `instalar.sh` exige `C14` en el carril investigación (S-62).
 - **Pendiente de decidir:** si `.claude/` se ignora en `.gitignore` o se versiona.
-- **Próximo paso:** el dueño elige tarea (`T6.x` y Fase 7 están postergadas) y decide qué hacer con `.claude/`.
+- **Próximo paso:** abrir `T1.16` y `T1.17` cuando el dueño lo indique; `.claude/` ya se ignora (`54f34ab`), pendiente quitar la línea de «Pendiente de decidir».
 
 ## Mapa de extractos por fase
 ### Fase 1 — Núcleo del pipeline
@@ -50,6 +50,7 @@ plan. Error detectado → `learn.md` antes de corregirlo.
 | T1.7 | propuesta §5 Fase 5; `fabrica.mjs` (`correrPipeline`, `SALIDA`) | `fabrica.mjs`, `constructor.md`, `revision.md ## 3`, `tests/fabrica.test.js` |
 | T1.8 | `memoria.md D13`; `learn.md L8` | `gemini.mjs`, `fabrica.mjs`, `revisor-ui.md`, `revision.md ## 6`, `tests/agy.test.js` |
 | T1.9-T1.15 | `memoria.md D14`, `D16`; `docs/superpowers/specs/2026-11-03-evidencia-verificable-design.md` (sección que cite la fila del backlog) | Ver columna «Tocar» de `planner.md §4` |
+| T1.16-T1.17 | `memoria.md D17`, `D20`, `D24`, `D27`, `D28`; `revision.md ## 6`; `gemini.mjs` (`loadConfig`, `listModels`) | Ver columna «Tocar» de `planner.md §4` |
 
 ## Fases del proyecto
 ### Fase 0 — Instalación del harness ✅
@@ -73,14 +74,14 @@ Criterio de salida de cada uno: constitución del carril, revisores y
 herramientas propios, y el pipeline completo en verde sobre un proyecto de
 prueba del carril.
 
-### Fase 6 — Codex (postergada) · Fase 7 — Ingesta asíncrona (postergada)
-Se definen al activarse (`D6`, `D7`).
+### Fase 6 — Codex (retirada, `D27`) · Fase 7 — Ingesta asíncrona (postergada)
+Fase 6 sale del plan; Fase 7 se define al activarse (`D7`).
 
 ## Estado actual
 | Fase | Estado |
 |---|---|
 | 0 — Harness | ✅ (`D1`-`D7`) |
-| 1 — Núcleo del pipeline | ✅ con salvedades (S-11), `T1.1`-`T1.15` |
+| 1 — Núcleo del pipeline | ✅ con salvedades (S-11), `T1.1`-`T1.15`; `T1.16`-`T1.17` ⬜ |
 | 2 — Gatekeeper y auto-merge | 🟡 `T2.1`-`T2.7` ✅; criterio de salida ajustado (`D25`); `automerge` apagado (`D20`) |
 | 3 — ML | ✅ con salvedades (S-30) |
 | 4 — Investigación | ✅ con salvedades (S-35) |
