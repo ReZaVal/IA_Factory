@@ -262,6 +262,17 @@ Formato común de informes: `scripts/revision/roles/_formato.md`
   `AGY_MODEL_<ROL>` (p. ej. `AGY_MODEL_LOGICA`) o, para todos los roles, con
   `AGY_MODEL`, en el entorno o en `.env.local`; manda `AGY_MODEL_<ROL>`, luego
   `AGY_MODEL`. `GEMINI_MODEL` no aplica a este motor.
+- **Ver y asignar los modelos de todos los roles (`D27`):** `node scripts/revision/roles.mjs listar` muestra cada
+  rol (agentes de Claude instalados y revisores Gemini) con su modelo y de dónde sale (defecto, `.env.local` o
+  entorno), más los modelos que ofrece `agy`. `node scripts/revision/roles.mjs asignar <rol> <modelo>` valida y
+  escribe `.env.local`; sin argumentos, en una terminal, pregunta rol y modelo. Gemini: `AGY_MODEL_<ROL>`
+  (el modelo debe estar en `agy models`). Claude: `FABRICA_MODEL_<ROL>` (p. ej. `FABRICA_MODEL_REVISOR_UI`),
+  que la fábrica pasa como `--model` y pisa el `model:` del agente; acepta `opus`, `sonnet`, `haiku` o un id
+  `claude-*` (no hay lista que consultar sin clave). Sin asignar, no cambia nada.
+- **Otro proveedor (p. ej. OpenAI, `D27`):** no viene construido ni pide clave. Para añadir uno, agrega su motor a
+  `MOTORES` y una función que tome `{ system, prompt, model }` y devuelva el informe, junto a `callAgy`/`callGemini`
+  en `gemini.mjs`; el informe debe pasar `cumpleFormato` y `evidencia.mjs` como cualquier otro. `roles.mjs` solo
+  conoce `agy` y Claude hasta que lo extiendas.
 - **Seguridad usa Neon directo (`D24`):** sin `AGY_MODEL_SEGURIDAD` ni `AGY_MODEL`, Seguridad corre con
   `gemini-4-neon-medium`, sin preguntar. Si Neon deja de ofrecerse, fija otro modelo con esas variables.
 - **Seguridad de `agy`:** corre siempre en `--mode plan`, desde una carpeta

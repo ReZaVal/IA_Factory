@@ -52,6 +52,7 @@ const NUEVOS_1_1 = [
   "scripts/revision/nucleo.json",
   "scripts/revision/radio.mjs",
   "scripts/revision/prueba.mjs",
+  "scripts/revision/roles.mjs",
   "scripts/revision/roles/_sondas.md",
   "scripts/revision/roles/spec.md",
   "scripts/revision/sondas.mjs",

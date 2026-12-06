@@ -108,19 +108,37 @@ export function configFabrica(env, dotenvText) {
     reproducir: valor("FABRICA_REPRODUCIR"),
     reproducirArchivo: valor("FABRICA_REPRODUCIR_ARCHIVO"),
     documentos: valor("FABRICA_DOCUMENTOS").split(",").map((d) => d.trim()).filter(Boolean),
-    permitidos: valor("FABRICA_PERMITIDOS").split(",").map((s) => s.trim()).filter(Boolean)
+    permitidos: valor("FABRICA_PERMITIDOS").split(",").map((s) => s.trim()).filter(Boolean),
+    modelos: modelosPorRol(env, file)
   };
+}
+
+/**
+ * `FABRICA_MODEL_<ROL>` (T1.16): modelo que pisa el `model:` del agente. Entorno > `.env.local`.
+ * @param {Record<string, string | undefined>} env
+ * @param {Record<string, string>} file
+ * @returns {Record<string, string>}
+ */
+function modelosPorRol(env, file) {
+  const prefijo = "FABRICA_MODEL_";
+  const todas = { ...file, ...Object.fromEntries(Object.entries(env).filter(([, v]) => v)) };
+  return Object.fromEntries(
+    Object.entries(todas)
+      .filter(([k, v]) => k.startsWith(prefijo) && v)
+      .map(([k, v]) => [k.slice(prefijo.length).toLowerCase().replace(/_/g, "-"), v])
+  );
 }
 
 /**
  * Argumentos de un agente amnésico. El prompt va por stdin (las listas de
  * herramientas son variádicas y se tragarían un posicional).
  * @param {string} agente
- * @param {{ tests: string, permitidos: string[] }} cfg
+ * @param {{ tests: string, permitidos: string[], modelos?: Record<string, string> }} cfg
  */
-export function argsClaude(agente, { tests, permitidos }) {
+export function argsClaude(agente, { tests, permitidos, modelos = {} }) {
   return [
     "-p", "--agent", agente,
+    ...(Object.hasOwn(modelos, agente) ? ["--model", modelos[agente]] : []),
     "--permission-mode", "acceptEdits",
     "--permission-prompts", "none",
     "--no-session-persistence",

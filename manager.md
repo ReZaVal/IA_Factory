@@ -21,7 +21,7 @@ plan. Error detectado → `learn.md` antes de corregirlo.
 
 ## Contexto activo
 - **En qué estoy (S-62, 2026-12-02):** no hay fase activa. Las tareas de las
-  fases 1-4 están ✅; quedan `T1.16` (comando de roles, `D27`) y `T1.17` (aprobador y revisor de código a Hydrogen, `D28`) y la Fase 7 postergada.
+  fases 1-4 están ✅; queda `T1.17` (aprobador y revisor de código a Hydrogen, `D28`) y la Fase 7 postergada.
   Antes de abrir una tarea nueva, el dueño elige cuál. El historial sesión a
   sesión está en `planner.md §6`; las decisiones (`D1`-`D28`), en `memoria.md §3`.
 - **Revisores (`D20`, provisional):** Neon en Seguridad (`D24`), Hydrogen en Lógica,
@@ -34,8 +34,7 @@ plan. Error detectado → `learn.md` antes de corregirlo.
 - **Brecha de la Fase 2:** cerrada (`D25`, S-61): el criterio de salida se ajustó a lo que hay (tests en CI, dictamen en el gatekeeper).
 - **Errores abiertos (`learn.md`):** ninguno 🔴. `L12` mitigado (ahora se registran las denegaciones; cierra al leer las de una corrida real); `L9` mitigado (falta pedir llamadas en UTC, Lima y Tokio a la suite del proyecto); `L22` mitigado (`D23`). `L21` y `L6` ✅ (S-61).
 - **Del dueño:** `P1`-`P9` resueltas. Lista de núcleo (S-23) y constitución de investigación (S-31) aprobadas (`D26`). `instalar.sh` exige `C14` en el carril investigación (S-62).
-- **Pendiente de decidir:** si `.claude/` se ignora en `.gitignore` o se versiona.
-- **Próximo paso:** abrir `T1.16` y `T1.17` cuando el dueño lo indique; `.claude/` ya se ignora (`54f34ab`), pendiente quitar la línea de «Pendiente de decidir».
+- **Próximo paso:** abrir `T1.17` cuando el dueño lo indique (`T1.16` hecha, S-65); `.claude/` ya se ignora (`54f34ab`).
 
 ## Mapa de extractos por fase
 ### Fase 1 — Núcleo del pipeline
@@ -81,7 +80,7 @@ Fase 6 sale del plan; Fase 7 se define al activarse (`D7`).
 | Fase | Estado |
 |---|---|
 | 0 — Harness | ✅ (`D1`-`D7`) |
-| 1 — Núcleo del pipeline | ✅ con salvedades (S-11), `T1.1`-`T1.15`; `T1.16`-`T1.17` ⬜ |
+| 1 — Núcleo del pipeline | ✅ con salvedades (S-11), `T1.1`-`T1.15`; `T1.16` ✅; `T1.17` ⬜ |
 | 2 — Gatekeeper y auto-merge | 🟡 `T2.1`-`T2.7` ✅; criterio de salida ajustado (`D25`); `automerge` apagado (`D20`) |
 | 3 — ML | ✅ con salvedades (S-30) |
 | 4 — Investigación | ✅ con salvedades (S-35) |

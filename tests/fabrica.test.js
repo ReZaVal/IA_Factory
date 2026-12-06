@@ -30,7 +30,7 @@ describe("parseArgs", () => {
 
 describe("configFabrica", () => {
   it("entorno primero, luego .env.local, luego valores por defecto", () => {
-    expect(configFabrica({}, "")).toEqual({ claude: "claude", tests: "npm test", cobertura: "", servidor: "", reproducir: "", reproducirArchivo: "", documentos: [], permitidos: [] });
+    expect(configFabrica({}, "")).toEqual({ claude: "claude", tests: "npm test", cobertura: "", servidor: "", reproducir: "", reproducirArchivo: "", documentos: [], permitidos: [], modelos: {} });
     const cfg = configFabrica({ FABRICA_TESTS: "pytest" }, "FABRICA_TESTS=npm test\nFABRICA_PERMITIDOS=Bash(make lint:*), Bash(ls:*)\n");
     expect(cfg.tests).toBe("pytest");
     expect(cfg.permitidos).toEqual(["Bash(make lint:*)", "Bash(ls:*)"]);

@@ -1,6 +1,10 @@
 # Changelog
 
 ## 1.1.0 — en desarrollo
+- **Comando de roles (`T1.16`, `D27`):** `node scripts/revision/roles.mjs listar | asignar <rol> <modelo>` muestra el
+  modelo de cada rol (agentes de Claude y revisores Gemini) y lo asigna en `.env.local`. Nuevo `FABRICA_MODEL_<ROL>`:
+  la fábrica pasa `--model` al agente (pisa su `model:`). **Actualiza los proyectos ya instalados:** copia `roles.mjs`,
+  `gemini.mjs` y `fabrica.mjs`.
 - **Aviso de uso personal (`D17`):** `README.md`, `revision.md ## 6` e `instalar.sh` dicen que IA Factory es para proyectos
   personales y no para código de clientes (los revisores Gemini van por `agy` con cuenta personal). Tabla de roles del
   README al día con `D24`/`D28`.

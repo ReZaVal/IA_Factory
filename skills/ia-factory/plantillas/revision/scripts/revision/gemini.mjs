@@ -359,7 +359,7 @@ async function callGemini({ apiKey, model, system, prompt }) {
   return text;
 }
 
-async function listModels({ motor, agy, apiKey }) {
+export async function listModels({ motor, agy, apiKey }) {
   if (motor === "agy") {
     const r = await correrAgy(agy, ["models"], { cwd: ROOT });
     if (r.codigo !== 0) throw new Error(`agy models falló: ${r.error.trim()}`);
