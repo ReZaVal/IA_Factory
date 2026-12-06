@@ -20,26 +20,23 @@ Regla de oro: decisión que cambia → `memoria.md` primero, luego producto y
 plan. Error detectado → `learn.md` antes de corregirlo.
 
 ## Contexto activo
-- **En qué estoy (S-41, 2026-11-29):** no hay fase activa. Las tareas de las
+- **En qué estoy (S-62, 2026-12-02):** no hay fase activa. Las tareas de las
   fases 1-4 están ✅; solo quedan las postergadas (`T6.1`, `T6.2`, Fase 7).
   Antes de abrir una tarea nueva, el dueño elige cuál. El historial sesión a
-  sesión está en `planner.md §6`; las decisiones (`D1`-`D21`), en `memoria.md §3`.
+  sesión está en `planner.md §6`; las decisiones (`D1`-`D26`), en `memoria.md §3`.
 - **Revisores (`D20`, provisional):** Neon en Seguridad (`D24`), Hydrogen en Lógica,
   cableado por rol (S-40) y verificado con llamadas reales a `agy` (S-41).
   `automerge` sigue apagado.
-- **Pendiente de probar:**
-  - Roles de ML e investigación con defectos sembrados (fuga de datos, cita
-    inventada, DOI falso, cifra pegada a mano): sus corridas de prueba no midieron detección.
-  - Evidencia de API (`T1.15`) con una API real; S-18 solo registra un servidor de prueba.
+- **Medición de roles (`TK-005`, S-62):** ML e investigación con defectos
+  sembrados: 12/12 corridas ok, 8/8 defectos detectados 3/3 (Neon y Hydrogen).
+  Investigación/Seguridad quedó en `cumple` tras corregir la fixture (`TK-005b`).
+- **Pendiente de probar:** evidencia de API (`T1.15`) con una API real; S-18
+  solo registra un servidor de prueba.
 - **Brecha de la Fase 2:** cerrada (`D25`, S-61): el criterio de salida se ajustó a lo que hay (tests en CI, dictamen en el gatekeeper).
-- **Errores abiertos (`learn.md`):** `L12` (mitigado: ahora se registran las denegaciones); `L9` mitigado. `L21` y `L6` ✅ (S-61).
-- **Del dueño:** `P1`, `P4`, `P5` cerradas (`D25`). Lista de núcleo (S-23) y constitución de investigación (S-31) aprobadas (`D26`).
-- **Próximos pasos:** medir los roles de ML e investigación
-  (`docs/superpowers/spikes/roles-carriles/plan.md`): criterio aprobado y `medir.mjs` listo (S-45); control de DOI
-  falso ✅ (S-46); `TK-001` paró sin corridas
-  válidas (S-47, `L21`); relevo de Seguridad: `TK-002` midió Neon y Hydrogen (S-48);
-  el dueño eligió Hydrogen y consultar siempre Hydrogen o Neon (`D22`, `D24`, S-49); cableado en `gemini.mjs` (S-50). Los 3 repos de prueba ya traen la fábrica actual y Hydrogen (S-51). Los repos de prueba tienen una copia
-  anterior de la fábrica.
+- **Errores abiertos (`learn.md`):** ninguno 🔴. `L12` mitigado (ahora se registran las denegaciones; cierra al leer las de una corrida real); `L9` mitigado (falta pedir llamadas en UTC, Lima y Tokio a la suite del proyecto); `L22` mitigado (`D23`). `L21` y `L6` ✅ (S-61).
+- **Del dueño:** `P1`-`P9` resueltas. Lista de núcleo (S-23) y constitución de investigación (S-31) aprobadas (`D26`). `instalar.sh` exige `C14` en el carril investigación (S-62).
+- **Pendiente de decidir:** si `.claude/` se ignora en `.gitignore` o se versiona.
+- **Próximo paso:** `T1.15` contra una API real de un proyecto (`prueba.mjs --servidor`).
 
 ## Mapa de extractos por fase
 ### Fase 1 — Núcleo del pipeline
@@ -85,7 +82,7 @@ Se definen al activarse (`D6`, `D7`).
 |---|---|
 | 0 — Harness | ✅ (`D1`-`D7`) |
 | 1 — Núcleo del pipeline | ✅ con salvedades (S-11), `T1.1`-`T1.15` |
-| 2 — Gatekeeper y auto-merge | 🟡 `T2.1`-`T2.7` ✅; criterio de salida incompleto en CI; `automerge` apagado (`D20`) |
+| 2 — Gatekeeper y auto-merge | 🟡 `T2.1`-`T2.7` ✅; criterio de salida ajustado (`D25`); `automerge` apagado (`D20`) |
 | 3 — ML | ✅ con salvedades (S-30) |
 | 4 — Investigación | ✅ con salvedades (S-35) |
 | 5 — Multimedia | ❌ retirada (`D21`) |
