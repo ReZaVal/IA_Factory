@@ -455,21 +455,18 @@ Esquema formal: `skills/ia-factory/plantillas/revision/scripts/revision/dictamen
 - **Impacto:** reemplaza `D6`. `revision.md ## 6` documentará cómo añadir un proveedor. `D7` (ingesta asíncrona) sigue
   postergada. Las asignaciones se guardan en `.env.local` (no versionado); los defectos de `D20`/`D23`/`D24` no cambian.
 
-### D28 — Modelo por rol: Sonnet construye y prueba, Neon audita spec y seguridad, Hydrogen revisa lógica
+### D28 — Modelo por rol: Sonnet construye y prueba, Neon audita spec y seguridad, Hydrogen revisa lógica y código
 - **Decisión (S-64, 2026-12-05, dueño):** `constructor` y `probador` → Sonnet (`claude-sonnet-5-5`); revisor de
   Lógica → Hydrogen (revisa al constructor); auditor de spec (planificación) y Seguridad → Neon. **Hecho:**
   `constructor.md` y `probador.md` a Sonnet; `MODELO_AGY_POR_ROL.spec` pasa de Hydrogen a Neon (reemplaza lo de `D23`
-  sobre el modelo; lo demás de `D23` sigue). **Pedido, no hecho:** `aprobador` y `revisor-codigo` → Hydrogen.
-- **Confirmado (S-64, dueño):** `aprobador` → Hydrogen, y **el script de la fábrica corre los tests** y se los pasa
-  (`H6`: no confiar en que el agente los corra); `revisor-codigo` → Hydrogen como rol Gemini nuevo; `planificador`
-  sigue en Opus y su revisor (el auditor de spec) es Neon. Todo ello es la tarea `T1.17`.
-- **Por qué no se hizo aún:** hoy son agentes de Claude (`claude -p --agent`); Hydrogen solo corre por `agy` como
-  revisor Gemini. El aprobador corre la suite de tests con Bash y lee el dictamen; pasarlo a Gemini exige roles
-  nuevos en `gemini.mjs`, prompts y cambios en `fabrica.mjs`/`gatekeeper.mjs`. Es una tarea nueva, y el aprobador es
-  la última barrera antes del merge: se diseña con el dueño. `D17` (`agy` solo en proyectos propios) aplica igual.
-- **Alternativas rechazadas:** cambiar aprobador/revisor-codigo a ciegas sin comprobar que Gemini pueda ejecutar los tests.
-- **Impacto:** `planificador` sigue en Opus. `T1.16` debe listar los 6 agentes de Claude y los
-  3-5 roles Gemini según lo instalado. **Actualiza los proyectos ya instalados:** copia `gemini.mjs` y los `.md` de agentes.
+  sobre el modelo; lo demás de `D23` sigue). Después se pidió `aprobador` y `revisor-codigo` → Hydrogen (ver abajo).
+- **Revisión posterior (S-66, dueño):** `revisor-codigo` → Hydrogen como rol Gemini nuevo (`codigo`, `T1.17`, hecho).
+  **`aprobador` se queda en Opus** (`claude-opus-5-5`), a pedido del dueño. Se descartó el diseño de aprobador Gemini
+  (el script corre los tests y sella el juicio) que se había aprobado y empezado a construir: no queda código de eso. `planificador` sigue en Opus y su revisor (auditor de spec) es Neon.
+- **Alternativas rechazadas:** `aprobador` en Hydrogen (S-66); cambiarlo a ciegas sin comprobar que Gemini pueda ejecutar los tests.
+- **Impacto:** `revisor-codigo.md` desaparece de la plantilla y `codigo` pasa a `roles/codigo.md` + `gemini.mjs`.
+  **Actualiza los proyectos ya instalados:** copia `gemini.mjs` y `fabrica.mjs`, añade `roles/codigo.md` y borra
+  `.claude/agents/revisor-codigo.md`.
 
 ## 5. Preguntas abiertas
 - [x] **P1 — Ritmo, duración de sesión y deadline.** Provisional: 1 sesión por

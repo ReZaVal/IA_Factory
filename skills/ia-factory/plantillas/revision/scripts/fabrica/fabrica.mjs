@@ -58,7 +58,7 @@ const REQUERIDOS = [
   "scripts/revision/evidencia.mjs",
   "scripts/revision/sondas.mjs",
   "scripts/fabrica/grupo.mjs",
-  ...["planificador", "constructor", "probador", "revisor-codigo", "aprobador"].map((a) => `.claude/agents/${a}.md`)
+  ...["planificador", "constructor", "probador", "aprobador"].map((a) => `.claude/agents/${a}.md`)
 ];
 const VISTAS = [[360, "claro"], [360, "oscuro"], [1280, "claro"], [1280, "oscuro"]];
 // Sin `pantallas` en escenarios.json, el recorrido es la URL servida.
@@ -186,7 +186,6 @@ export const PROMPTS = {
   corregirSpec: (t) => `La auditoría de specs/${t}.md encontró bloqueantes: lee .revision/${t}/spec.md y corrige la spec (no el backlog). ${SIN_HUMANO}`,
   construir: (t, tests) => `Implementa ${t} contra specs/${t}.md con TDD hasta que \`${tests}\` quede en verde. ${SIN_HUMANO}`,
   ui: (t, capturas, pantallas) => `Revisa la UI de ${t}: el diff es \`git diff HEAD\` más los archivos de \`git ls-files --others --exclude-standard\`. Mira con Read cada captura y cítala en «Evidencia»: ${capturas.join(", ")}. Cada nombre lleva su pantalla: ${pantallas.map((p) => `\`${p.id}\` es la ruta \`${p.ruta || "/"}\` (${p.titulo})`).join("; ")}. Escribe .revision/${t}/ui.md. ${SIN_HUMANO}`,
-  codigo: (t) => `Revisa ${t}: el diff es \`git diff HEAD\` más los archivos de \`git ls-files --others --exclude-standard\`. Escribe .revision/${t}/codigo.md. ${SIN_HUMANO}`,
   probar: (t) => `Deriva de specs/${t}.md los escenarios ejecutables y escríbelos en .revision/${t}/escenarios.json según tus instrucciones. No leas el código de la app ni los tests: el valor esperado sale solo de la spec. ${SIN_HUMANO}`,
   corregir: (t, tests, n) => `El aprobador pidió cambios en ${t} (ronda ${n}): corrige cada punto de .revision/${t}/ronda-${n}/veredicto.md (los informes de esa ronda están junto a él) contra specs/${t}.md, con TDD hasta que \`${tests}\` quede en verde. Escribe .revision/${t}/ronda-${n}/correcciones.md con una fila por punto: qué hiciste o por qué no lo corriges. ${SIN_HUMANO}`,
   aprobar: (t, tests, n) => `Emite el veredicto de ${t} (ronda ${n} de ${RONDAS_REVISION}). ${n > 1 ? `Las rondas anteriores están en .revision/${t}/ronda-*/ (veredicto.md y correcciones.md): comprueba que lo pedido quedó corregido. ` : ""}La evidencia ejecutada está en .revision/${t}/evidencia/ (matriz.md) y los ataques y casos borde ejecutados, en evidencia/sondas.json: cítala y marca cada criterio «ejecutado» o «leído»; si alguno quedó «leído», dilo antes de la primera sección \`##\`, con su número. \`fabrica.md\` y \`corrida-*/\` son restos de corridas anteriores: no es material de la ronda, ignóralos. La memoria vigente del proyecto, con las decisiones aún sin commitear, está en .revision/${t}/memoria.md: esa es la que vale, no la del worktree. La vía está en .revision/${t}/via.md; la suite se corre con \`${tests}\`. Escribe .revision/${t}/veredicto.md empezando por la línea \`# Veredicto: APROBADO\`, \`# Veredicto: CAMBIOS REQUERIDOS\` o \`# Veredicto: BLOQUEADO\`. ${PROMPTS.juicio(t, tests)} ${SIN_HUMANO}`,
@@ -338,7 +337,6 @@ async function capturasYUi(ctx) {
 async function revisar(ctx, revisores) {
   if (!revisores.includes("ui")) await writeFile(ctx.rel("ui.md"), informeUiNoAplica(ctx.tarea));
   const resultados = await Promise.allSettled(revisores.map((rol) => {
-    if (rol === "codigo") return agenteConInforme(ctx, "revisor-codigo", PROMPTS.codigo(ctx.tarea), `.revision/${ctx.tarea}/codigo.md`, { rol: "codigo" });
     if (rol === "ui") return capturasYUi(ctx);
     return gemini(ctx, rol);
   }));

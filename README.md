@@ -25,7 +25,7 @@ Tiene dos piezas:
    | Revisor 1 — Seguridad/Datos | Gemini Neon (`agy`, cuenta personal) |
    | Revisor 2 — Lógica/Métricas | Gemini Hydrogen (`agy`, cuenta personal) |
    | Revisor 3 — UI/Visión (con capturas) | Claude Sonnet 5.5 |
-   | Revisor 4 — Código/Estilo | Claude Sonnet 5.5 |
+   | Revisor 4 — Código/Estilo | Gemini Hydrogen (`agy`, cuenta personal) |
    | Approver (Gatekeeper) | Claude Opus 5.5 |
 
 La metodología completa está en

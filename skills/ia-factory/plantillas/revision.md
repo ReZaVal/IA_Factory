@@ -8,13 +8,13 @@ Flujo multi-agente de IA Factory (`memoria.md D<n>`). Las decisiones viven en
 | Rol | Modelo | Dónde vive | Entrega |
 |---|---|---|---|
 | Planificador (Spec / SDD) | Claude Opus 5.5 | `.claude/agents/planificador.md` | `specs/TX.Y.md` |
-| Auditor de spec | Gemini (`agy`) + chequeos deterministas | `scripts/revision/roles/spec.md`, `spec.mjs` | `.revision/TX.Y/spec.md` |
+| Auditor de spec | Gemini (`agy`, Neon por defecto) + chequeos deterministas | `scripts/revision/roles/spec.md`, `spec.mjs` | `.revision/TX.Y/spec.md` |
 | Clasificador de vía (FTD / SDD) | determinista | `scripts/revision/via.mjs` | `.revision/TX.Y/via.md` |
-| Constructor | Claude Opus 5.5 | `.claude/agents/constructor.md` | código + tests |
+| Constructor | Claude Sonnet 5.5 | `.claude/agents/constructor.md` | código + tests |
 | Revisor 1 — Seguridad/Datos | Gemini (`agy`, Neon por defecto) | `scripts/revision/roles/seguridad.md` | `.revision/TX.Y/seguridad.md` |
 | Revisor 2 — Lógica/Métricas | Gemini (`agy`, Hydrogen por defecto) | `scripts/revision/roles/logica.md` | `.revision/TX.Y/logica.md` |
 | Revisor 3 — UI/Visión | Claude Sonnet 5.5 + capturas | `.claude/agents/revisor-ui.md`, `scripts/revision/roles/ui.md` | `.revision/TX.Y/ui.md` |
-| Revisor 4 — Código/Estilo | Claude Sonnet 5.5 | `.claude/agents/revisor-codigo.md` | `.revision/TX.Y/codigo.md` |
+| Revisor 4 — Código/Estilo | Gemini (`agy`, Hydrogen por defecto) | `scripts/revision/roles/codigo.md` | `.revision/TX.Y/codigo.md` |
 | Approver (Gatekeeper) | Claude Opus 5.5 | `.claude/agents/aprobador.md` | `.revision/TX.Y/veredicto.md` |
 
 El **orquestador** lanza cada rol y pasa el material: puede ser la sesión
@@ -120,7 +120,7 @@ protección de rama de `scripts/fabrica/proteger-rama.sh`. `--dry-run` cuenta qu
    <comando para servir la app>   # en otra terminal, para las capturas
    scripts/revision/capturas.sh TX.Y <url> [pantalla]
    ```
-   y subagentes `revisor-ui` (lee las capturas) y `revisor-codigo`. Cada
+   y el subagente `revisor-ui` (lee las capturas); Código lo revisa Gemini (`gemini.mjs codigo`). Cada
    informe pasa por `evidencia.mjs`: el contrato común más lo de su rol
    (Seguridad: superficie de entrada y sondas; Lógica: sondas; UI: recorrido y
    cada captura citada; Código: `archivo:línea` y comandos; aprobador: «leído»
@@ -258,7 +258,7 @@ Formato común de informes: `scripts/revision/roles/_formato.md`
   `node scripts/revision/gemini.mjs --modelos`. Si `agy` no está en el `PATH`,
   usa `AGY_BIN`.
 - **Modelo:** por defecto uno por rol (`D20`): Seguridad `gemini-4-neon-medium`,
-  Lógica `gemini-4-hydrogen-medium`; un rol sin entrada usa Neon. Se cambia con
+  Lógica y Código `gemini-4-hydrogen-medium`; un rol sin entrada usa Neon. Se cambia con
   `AGY_MODEL_<ROL>` (p. ej. `AGY_MODEL_LOGICA`) o, para todos los roles, con
   `AGY_MODEL`, en el entorno o en `.env.local`; manda `AGY_MODEL_<ROL>`, luego
   `AGY_MODEL`. `GEMINI_MODEL` no aplica a este motor.

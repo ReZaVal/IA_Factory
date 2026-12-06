@@ -162,7 +162,6 @@ const malo = process.env.FAKE_INFORME_MALO === agente || (process.env.FAKE_INFOR
 const verifique = (texto) => (malo ? texto.replace("- Leí el diff", "Todo bien") : texto);
 const capturas = (prompt.match(/\\.revision\\/\\S+\\.png/g) || []).map((c) => "\\x60" + c + "\\x60").join("\\n");
 if (agente === "revisor-ui") escribir(".revision/" + t + "/ui.md", verifique("## Veredicto: SIN BLOQUEANTES\\n\\n## Recorrido\\n- Inicio: se ve bien\\n" + contrato(capturas)));
-if (agente === "revisor-codigo") escribir(".revision/" + t + "/codigo.md", verifique("## Veredicto: SIN BLOQUEANTES\\n" + contrato("\\x60evidencia/matriz.md\\x60")));
 // FAKE_VEREDICTO: uno por ronda separados por coma; el último se repite.
 const ronda = fs.readFileSync(process.env.FAKE_LOG, "utf8").split("\\n").filter((l) => l.includes('"agente":"aprobador"')).length;
 const veredictos = (process.env.FAKE_VEREDICTO || "APROBADO").split(",");
@@ -283,7 +282,7 @@ describe("fabrica TX.Y: pipeline completo", () => {
     expect(r.salida).toMatch(/T9\.1: APROBADO/);
     const orden = llamadas().map((l) => l.agente);
     expect(orden.slice(0, 4)).toEqual(["planificador", "gemini spec", "constructor", expect.any(String)]);
-    expect(orden).toEqual(expect.arrayContaining(["gemini seguridad", "revisor-codigo"]));
+    expect(orden).toEqual(expect.arrayContaining(["gemini seguridad", "gemini codigo"]));
     expect(orden).not.toContain("gemini logica");
     expect(orden.at(-1)).toBe("aprobador");
     expect(llamadas().every((l) => l.cwd === wt())).toBe(true);
@@ -344,7 +343,7 @@ describe("fabrica TX.Y: pipeline completo", () => {
     expect(r.codigo).toBe(SALIDA["CAMBIOS REQUERIDOS"]);
     const orden = llamadas().map((l) => l.agente);
     expect(orden).not.toContain("aprobador");
-    expect(orden).not.toContain("revisor-codigo");
+    expect(orden).not.toContain("gemini codigo");
     expect(orden.filter((a) => a === "constructor")).toHaveLength(1 + (RONDAS_REVISION - 1));
     const ronda1 = path.join(wt(), ".revision/T9.1/ronda-1");
     expect(readFileSync(path.join(ronda1, "veredicto.md"), "utf8")).toMatch(/CAMBIOS REQUERIDOS[\s\S]*escenario e01.*esperaba 6, obtuvo 5/);
@@ -358,7 +357,7 @@ describe("fabrica TX.Y: pipeline completo", () => {
     expect(r.codigo).toBe(SALIDA["CAMBIOS REQUERIDOS"]);
     const orden = llamadas().map((l) => l.agente);
     expect(orden).not.toContain("aprobador");
-    expect(orden).not.toContain("revisor-codigo");
+    expect(orden).not.toContain("gemini codigo");
     expect(readFileSync(path.join(wt(), ".revision/T9.1/ronda-1/veredicto.md"), "utf8")).toMatch(/semillas.*src\/modelo\.py:2.*train_test_split/);
     expect(readFileSync(path.join(wt(), ".revision/T9.1/fabrica.md"), "utf8")).toMatch(/semillas \(ronda 1\).*FALLA/);
   });
@@ -473,7 +472,7 @@ describe("fabrica TX.Y: pipeline completo", () => {
     montarRepo({ tocar: "`src/`, `tests/`" });
     const r = fabrica(["T9.1"], { FAKE_SPEC: SPEC(["src/suma.js", "tests/suma.test.js"]) });
     expect(r.codigo).toBe(SALIDA.APROBADO);
-    expect(llamadas().map((l) => l.agente)).toEqual(expect.arrayContaining(["gemini seguridad", "gemini logica", "revisor-codigo"]));
+    expect(llamadas().map((l) => l.agente)).toEqual(expect.arrayContaining(["gemini seguridad", "gemini logica", "gemini codigo"]));
   });
 
   it("reutiliza la spec del repo principal sin commitear (no llama al planificador)", () => {
@@ -509,7 +508,7 @@ describe("fabrica TX.Y: pipeline completo", () => {
     const r = fabrica(["T9.1"], env);
     expect(r.codigo).toBe(SALIDA.usuario);
     expect(r.salida).toMatch(/--solo-revision --url/);
-    expect(llamadas().map((l) => l.agente)).not.toContain("revisor-codigo");
+    expect(llamadas().map((l) => l.agente)).not.toContain("gemini codigo");
     rmSync(log);
     const r2 = fabrica(["T9.1", "--solo-revision"], env);
     expect(r2.codigo).toBe(SALIDA.usuario);
@@ -560,19 +559,20 @@ describe("fabrica TX.Y: pipeline completo", () => {
     expect(llamadas().map((l) => l.agente)).not.toContain("aprobador");
   });
 
-  it("informe de Código inválido: se reintenta una vez con el motivo y la corrida sigue", () => {
+  it("Código es un revisor Gemini (T1.17): corre por gemini.mjs, no por un agente de Claude", () => {
     montarRepo();
-    const r = fabrica(["T9.1"], { FAKE_INFORME_MALO_UNA: "revisor-codigo" });
+    const r = fabrica(["T9.1"], {});
     expect(r.codigo).toBe(SALIDA.APROBADO);
-    const codigo = llamadas().filter((l) => l.agente === "revisor-codigo");
-    expect(codigo).toHaveLength(2);
-    expect(codigo[1].prompt).toMatch(/fue rechazado[\s\S]*no lista comprobaciones/);
+    const orden = llamadas().map((l) => l.agente);
+    expect(orden).toContain("gemini codigo");
+    expect(orden).not.toContain("revisor-codigo");
   });
 
-  it("informe de Código inválido dos veces: falla la ronda, no llega al aprobador", () => {
+  it("informe de Código inválido tras sus intentos: sale al usuario con cómo relanzar y no llega al aprobador", () => {
     montarRepo();
-    const r = fabrica(["T9.1"], { FAKE_INFORME_MALO: "revisor-codigo" });
-    expect(r.codigo).toBe(SALIDA.error);
+    const r = fabrica(["T9.1"], { FAKE_GEMINI_INVALIDO: "codigo" });
+    expect(r.codigo).toBe(SALIDA.usuario);
+    expect(r.salida + r.error).toMatch(/AGY_MODEL_CODIGO/);
     expect(llamadas().map((l) => l.agente)).not.toContain("aprobador");
   });
 

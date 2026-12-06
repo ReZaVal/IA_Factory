@@ -1,6 +1,10 @@
 # Changelog
 
 ## 1.1.0 — en desarrollo
+- **Revisor de código por Gemini Hydrogen (`T1.17`, `D28`):** `revisor-codigo` deja de ser un agente de Claude y pasa a ser
+  el rol Gemini `codigo` (`scripts/revision/roles/codigo.md`, modelo `gemini-4-hydrogen-medium`, `AGY_MODEL_CODIGO` lo cambia).
+  El `aprobador` sigue en Opus. **Actualiza los proyectos ya instalados:** copia `gemini.mjs` y `fabrica.mjs`, añade
+  `roles/codigo.md` y borra `.claude/agents/revisor-codigo.md`.
 - **Comando de roles (`T1.16`, `D27`):** `node scripts/revision/roles.mjs listar | asignar <rol> <modelo>` muestra el
   modelo de cada rol (agentes de Claude y revisores Gemini) y lo asigna en `.env.local`. Nuevo `FABRICA_MODEL_<ROL>`:
   la fábrica pasa `--model` al agente (pisa su `model:`). **Actualiza los proyectos ya instalados:** copia `roles.mjs`,
