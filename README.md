@@ -39,7 +39,7 @@ re-deciden cosas ya decididas y nadie sabe qué sigue. Además, el mismo modelo 
 Cada rol se cambia con `FABRICA_MODEL_<ROL>` (Claude) o `AGY_MODEL_<ROL>` (Gemini), o con
 `node scripts/revision/roles.mjs listar`.
 
-### Garantías del gatekeeper (versión 1.2.0)
+### Garantías del gatekeeper (versión 1.3.0)
 
 - **Huella del código revisado.** Cada informe registra el SHA del base y un hash del código que revisó. Si el código
   cambia después, el informe se rechaza. El hash no cambia con el commit.
@@ -89,7 +89,7 @@ node scripts/fabrica/fabrica.mjs T1.1                   # orquesta planificar, c
 
 ## Estado
 
-- Versión 1.2.0. Suite de pruebas: 617 tests (`npm test`).
+- Versión 1.3.0. Suite de pruebas: 690 tests (`npm test`).
 - Probado en repos de prueba con corridas reales de los revisores Gemini por `agy`.
 - Todavía sin datos públicos de benchmark. Las mediciones internas de revisores (con defectos sembrados) están en el
   historial del proyecto, no en esta versión.

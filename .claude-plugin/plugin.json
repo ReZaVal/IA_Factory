@@ -1,6 +1,6 @@
 {
   "name": "ia-factory",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "IA Factory: harness de documentación multi-sesión (SDD) + flujo multi-agente de construcción y revisión (Claude Opus/Sonnet + Gemini vía Antigravity CLI).",
   "author": { "name": "ReZaVal" },
   "keywords": ["harness", "sdd", "multi-agente", "revision", "gemini"]

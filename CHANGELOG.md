@@ -1,6 +1,7 @@
 # Changelog
 
-## 1.2.0 — en desarrollo
+## 1.3.0 — en desarrollo
+- Primera versión publicada: 1.2.0 (tag `v1.2.0`). Lo de abajo es lo nuevo desde entonces.
 - **Huella del código revisado (mejora de la revisión de competidores, the-lab):** cada informe lleva `base_sha` y `arbol`
   (hash del contenido del diff, `scripts/revision/huella.mjs`). El gatekeeper recalcula la huella y rechaza un informe si el
   código cambió después de revisar, o si el informe no trae huella. **Actualiza los proyectos ya instalados:** copia

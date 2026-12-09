@@ -10,7 +10,7 @@
 ## Documentación
 
 - [README](README.md): qué es, cómo instalarlo y los roles por defecto.
-- [CHANGELOG](CHANGELOG.md): cambios por versión (versión actual 1.2.0).
+- [CHANGELOG](CHANGELOG.md): cambios por versión (versión actual 1.3.0).
 - [revision.md](skills/ia-factory/plantillas/revision.md): pipeline de revisión, configuración de Gemini y respaldo con Claude.
 - [agente.md](agente.md): contrato de operación del agente que construye IA Factory.
 
