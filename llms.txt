@@ -4,7 +4,7 @@
 
 ## Instalar en un proyecto
 
-- Plugin de Claude Code: `/plugin marketplace add ReZaVal/IA_Factory` y luego `/plugin install ia-factory@ia-factory`.
+- Plugin de Claude Code: `/plugin marketplace add ReZaVal/IA_Personal_Factory` y luego `/plugin install ia-factory@ia-factory`.
 - Plantillas con script: `./instalar.sh <ruta-del-proyecto> [--carril software|ml|investigacion]`. No sobrescribe archivos existentes.
 
 ## Documentación

@@ -54,7 +54,7 @@ Cada rol se cambia con `FABRICA_MODEL_<ROL>` (Claude) o `AGY_MODEL_<ROL>` (Gemin
 **1. Plugin de Claude Code** (trae el skill `ia-factory`, que adapta las plantillas a tu proyecto). En Claude Code:
 
 ```
-/plugin marketplace add ReZaVal/IA_Factory
+/plugin marketplace add ReZaVal/IA_Personal_Factory
 /plugin install ia-factory@ia-factory
 ```
 
