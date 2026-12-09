@@ -1,77 +1,116 @@
 # IA Factory
 
+**Un proyecto de software que un agente de IA puede llevar a término a lo largo de muchas sesiones, sin memoria entre ellas, con el código construido y revisado por roles separados.**
+
 > **Aviso: para proyectos personales.** IA Factory está pensada y probada para tus propios proyectos y repos de
 > prueba, no para código de clientes ni de terceros. Los revisores Gemini corren por `agy` con una cuenta Google
-> personal: Google puede usar esas interacciones para mejorar sus productos y su personal puede revisarlas
-> (`memoria.md D17`). No envíes secretos, datos personales ni código confidencial. Para uso con clientes
-> necesitarías términos empresariales (Workspace o Google Cloud) o revisores solo Claude; no están construidos.
+> personal: Google puede usar esas interacciones para mejorar sus productos y su personal puede revisarlas. No envíes
+> secretos, datos personales ni código confidencial. Para uso con clientes necesitarías términos empresariales o
+> revisores solo Claude; no están construidos.
 
-Sistema para que agentes de IA lleven un proyecto de software a término a lo
-largo de muchas sesiones, sin memoria entre ellas, y con el código construido y
-revisado por roles separados.
+## El problema
 
-Tiene dos piezas:
+Un agente de IA olvida todo al cerrar la sesión. Eso hace que un proyecto largo se desordene: se repiten errores, se
+re-deciden cosas ya decididas y nadie sabe qué sigue. Además, el mismo modelo que escribe el código suele aprobarlo.
 
-1. **Harness multi-sesión (SDD).** Cinco documentos con roles disjuntos que el
-   agente lee y mantiene: `agente.md` (contrato de entrada), `manager.md`
-   (fases y mapa de lectura), `memoria.md` (decisiones), `planner.md` (tareas
-   por sesión) y `learn.md` (errores y las reglas que dejaron).
-2. **Módulo de revisión multi-agente** (opcional, para proyectos con código):
+## Qué hace IA Factory
 
-   | Rol | Modelo |
-   |---|---|
-   | Planificador (Spec / SDD) | Claude Opus 5.5 |
-   | Constructor | Claude Sonnet 5.5 |
-   | Revisor 1 — Seguridad/Datos | Gemini Neon (`agy`, cuenta personal) |
-   | Revisor 2 — Lógica/Métricas | Gemini Hydrogen (`agy`, cuenta personal) |
-   | Revisor 3 — UI/Visión (con capturas) | Claude Sonnet 5.5 |
-   | Revisor 4 — Código/Estilo | Gemini Hydrogen (`agy`, cuenta personal) |
-   | Approver (Gatekeeper) | Claude Opus 5.5 |
+1. **Harness multi-sesión.** Cinco documentos con roles separados que el agente lee y mantiene entre sesiones:
+   - `agente.md`: contrato de entrada para cualquier modelo (Claude, GPT, Gemini u otro).
+   - `manager.md`: fases del proyecto y el mapa de lectura.
+   - `memoria.md`: decisiones con sus alternativas rechazadas.
+   - `planner.md`: tareas `TX.Y` por sesión, con su bitácora.
+   - `learn.md`: errores y las reglas que dejaron, para no repetirlos.
+2. **Pipeline de construcción y revisión.** Un planificador escribe la spec, un constructor implementa, y revisores
+   independientes (de otro proveedor) auditan seguridad, lógica, código y UI. Un aprobador decide y un gatekeeper
+   determinista, que no confía en el agente, decide si la tarea se mezcla, va a PR o se rechaza.
 
-La metodología completa está en
-[`skills/ia-factory/SKILL.md`](skills/ia-factory/SKILL.md) y las plantillas en
-[`skills/ia-factory/plantillas/`](skills/ia-factory/plantillas/).
+| Rol | Modelo por defecto |
+|---|---|
+| Planificador (spec) | Claude Opus 5.5 |
+| Constructor | Claude Sonnet 5.5 |
+| Revisor de spec | Gemini Neon (`agy`) |
+| Revisor de seguridad y datos | Gemini Neon (`agy`) |
+| Revisor de lógica y métricas | Gemini Hydrogen (`agy`) |
+| Revisor de código | Gemini Hydrogen (`agy`) |
+| Revisor de UI (con capturas) | Claude Sonnet 5.5 |
+| Aprobador | Claude Opus 5.5 |
 
-## Instalar en un proyecto
+Cada rol se cambia con `FABRICA_MODEL_<ROL>` (Claude) o `AGY_MODEL_<ROL>` (Gemini), o con
+`node scripts/revision/roles.mjs listar`.
 
-**1. Plugin de Claude Code** (trae el skill `ia-factory`, que sabe adaptar las
-plantillas). En Claude Code:
+### Garantías del gatekeeper (versión 1.2.0)
+
+- **Huella del código revisado.** Cada informe registra el SHA del base y un hash del código que revisó. Si el código
+  cambia después, el informe se rechaza. El hash no cambia con el commit.
+- **Respaldo opt-in.** Con `FABRICA_RESPALDO=claude`, si el motor Gemini falla, Claude escribe el informe. Está apagado
+  por defecto.
+- **Estado de cierre.** `DONE` (se mezcla), `DONE_WITH_FOLLOWUPS` (PR para revisar a mano) o `BLOCKED` (se lleva al
+  usuario).
+- **Ninguna aprobación automática.** Si un informe es inválido se reintenta; si sigue inválido, no se guarda.
+
+## Instalar
+
+**1. Plugin de Claude Code** (trae el skill `ia-factory`, que adapta las plantillas a tu proyecto). En Claude Code:
+
 ```
-/plugin marketplace add ReZaVal/IA_Factory
+/plugin marketplace add ReZaVal/IA_Personal_Factory
 /plugin install ia-factory@ia-factory
 ```
-El repo es privado: tu git debe tener acceso a GitHub (SSH o `gh auth`).
 
-**2. Copiar las plantillas al proyecto** (sirve también para Cursor, Codex,
-Gemini CLI, etc.):
+**2. Copiar las plantillas al proyecto.** Sirve también para Cursor, Codex, Gemini CLI u otros agentes:
+
 ```bash
-./instalar.sh /ruta/al/proyecto                 # solo el harness
-./instalar.sh /ruta/al/proyecto --carril software  # + módulo de revisión del carril software
-./instalar.sh /ruta/al/proyecto --con-revision     # alias de 1.0 de --carril software
-./instalar.sh /ruta/al/proyecto --carril investigacion --c14 "<regla propia del dominio>"  # C14 es obligatoria (D26)
+./instalar.sh /ruta/al/proyecto                    # solo el harness
+./instalar.sh /ruta/al/proyecto --carril software  # + pipeline de revisión (software)
+./instalar.sh /ruta/al/proyecto --carril ml        # + carril de machine learning
+./instalar.sh /ruta/al/proyecto --carril investigacion --c14 "<regla propia del dominio>"
 ```
-No sobrescribe nada que ya exista.
 
-**3. Adaptar.** Abre el proyecto con tu agente y pide *"instala IA Factory"*:
-el agente entrevista lo justo (objetivo, fases, ritmo, deadline, datos
-sensibles), llena las plantillas y registra `D1`/`D2`.
+`instalar.sh` no sobrescribe nada que ya exista.
 
-**4. Revisores Gemini** (solo con `--carril`/`--con-revision`): inicia sesión
-una vez en Antigravity CLI (`agy`), sin API key, y llena
-`scripts/revision/roles/_contexto.md` y `constitucion-software.md` (las reglas
-duras que se envían a los revisores), y los huecos `<...>` de los roles. Antes
-de construir, `node scripts/revision/gemini.mjs spec --tarea TX.Y` audita la
-spec contra el backlog, y con el código construido
-`node scripts/revision/via.mjs --tarea TX.Y` decide vía rápida (FTD) o
-completa (SDD) y qué revisores corren.
-Para ver los modelos disponibles: `node scripts/revision/gemini.mjs --modelos`.
-Para usar otro modelo o la API con clave, ver `revision.md ## 6`.
+**3. Adaptar.** Abre el proyecto con tu agente y pide: *"instala IA Factory"*. El agente entrevista lo justo (objetivo,
+fases, ritmo, datos sensibles), llena las plantillas y registra las decisiones en `memoria.md`.
+
+**4. Revisores Gemini** (solo con `--carril`): inicia sesión una vez en Antigravity CLI (`agy`), sin API key. Luego
+llena `scripts/revision/roles/_contexto.md` y `constitucion-<carril>.md` (las reglas duras que reciben los revisores)
+y los huecos `<...>` de los roles.
+
+Comprueba los modelos disponibles con `node scripts/revision/gemini.mjs --modelos`. Para la API con clave o para otro
+proveedor, ver `revision.md ## 6`.
+
+## Uso típico
+
+```bash
+node scripts/revision/gemini.mjs spec --tarea T1.1      # audita la spec contra el backlog antes de construir
+node scripts/revision/via.mjs --tarea T1.1              # decide vía rápida (FTD) o completa (SDD) y qué revisores corren
+node scripts/fabrica/fabrica.mjs T1.1                   # orquesta planificar, construir, revisar y decidir
+```
+
+## Estado
+
+- Versión 1.2.0. Suite de pruebas: 617 tests (`npm test`).
+- Probado en repos de prueba con corridas reales de los revisores Gemini por `agy`.
+- Todavía sin datos públicos de benchmark. Las mediciones internas de revisores (con defectos sembrados) están en el
+  historial del proyecto, no en esta versión.
+
+## Qué no es
+
+- No es un producto para equipos ni para clientes.
+- No sustituye la revisión humana: el dueño del proyecto decide alcance, arquitectura y cualquier merge que no sea de
+  radio bajo.
+- No funciona sin un agente de IA que lea y escriba los documentos; los documentos no se mantienen solos.
 
 ## Desarrollo de IA Factory
+
 ```bash
 npm install
-npm test      # tests del script de revisión Gemini y de instalar.sh
+npm test
 ```
-Las mejoras nacen en los proyectos que lo usan: se registran como propuesta en
-`learn.md §4` del proyecto y se incorporan aquí con su caso real. Historial en
-[CHANGELOG.md](CHANGELOG.md).
+
+Las mejoras nacen en los proyectos que lo usan: se registran en `learn.md` del proyecto y se incorporan aquí con su
+caso real. Cambios por versión en [CHANGELOG.md](CHANGELOG.md).
+
+## Licencia
+
+Apache License 2.0. Ver [LICENSE](LICENSE).

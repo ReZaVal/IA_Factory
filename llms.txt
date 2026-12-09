@@ -1,0 +1,21 @@
+# IA Factory
+
+> Harness multi-sesión y pipeline de construcción y revisión para agentes de IA. Permite que un agente lleve un proyecto de software a término en muchas sesiones, sin memoria entre ellas, con roles de construcción y revisión separados. Uso previsto: proyectos personales (los revisores Gemini van por `agy` con una cuenta Google personal).
+
+## Instalar en un proyecto
+
+- Plugin de Claude Code: `/plugin marketplace add ReZaVal/IA_Personal_Factory` y luego `/plugin install ia-factory@ia-factory`.
+- Plantillas con script: `./instalar.sh <ruta-del-proyecto> [--carril software|ml|investigacion]`. No sobrescribe archivos existentes.
+
+## Documentación
+
+- [README](README.md): qué es, cómo instalarlo y los roles por defecto.
+- [CHANGELOG](CHANGELOG.md): cambios por versión (versión actual 1.2.0).
+- [revision.md](skills/ia-factory/plantillas/revision.md): pipeline de revisión, configuración de Gemini y respaldo con Claude.
+- [agente.md](agente.md): contrato de operación del agente que construye IA Factory.
+
+## Restricciones
+
+- Solo para proyectos personales, no para código de clientes ni de terceros.
+- Los revisores Gemini requieren Antigravity CLI (`agy`) con sesión iniciada.
+- Licencia: Apache 2.0 (ver LICENSE).

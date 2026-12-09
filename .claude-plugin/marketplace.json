@@ -1,6 +1,6 @@
 {
   "name": "ia-factory",
-  "owner": { "name": "Renzo Zavala" },
+  "owner": { "name": "ReZaVal" },
   "description": "Marketplace de IA Factory: harness multi-sesión (SDD) y revisión multi-agente.",
   "plugins": [
     {
