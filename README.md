@@ -113,5 +113,4 @@ caso real. Cambios por versión en [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 
-Pendiente de definir por el autor. Hasta que haya una licencia, el código se publica sin permisos de reutilización
-explícitos.
+Apache License 2.0. Ver [LICENSE](LICENSE).
