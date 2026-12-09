@@ -21,6 +21,7 @@ import { validarInforme, supuestosDeSpec, existeEvidencia } from "./evidencia.mj
 import { ROLES_CON_SONDAS } from "./sondas.mjs";
 import { materialCarril } from "./material.mjs";
 import { leerSinEnlaces } from "./lectura.mjs";
+import { resolverBase, huellaDelArbol } from "./huella.mjs";
 
 export const ROLES = ["spec", "seguridad", "logica", "codigo"];
 
@@ -53,6 +54,8 @@ const NEON = "gemini-4-neon-medium";
 const HYDROGEN = "gemini-4-hydrogen-medium";
 const MODELO_AGY_POR_ROL = { seguridad: NEON, logica: HYDROGEN, codigo: HYDROGEN, spec: NEON };
 const LIMITE_AGY = "600s";
+/** Respaldo opt-in (FABRICA_RESPALDO=claude): si el motor Gemini falla, revisa Claude con este modelo. */
+const CLAUDE_RESPALDO_POR_DEFECTO = "claude-sonnet-5-5";
 const INFORME_VALIDO = /^##\s*Veredicto:\s*(SIN|CON) BLOQUEANTES\s*$/im;
 const CUOTA_AGY = /quota|cuota|rate.?limit|resource.?exhausted|\b429\b/i;
 const TRANSITORIO_AGY = /\b503\b|overloaded|unavailable|high demand|timed? ?out|deadline/i;
@@ -117,6 +120,7 @@ export function loadConfig(env, dotenvText, rol = "") {
     motor,
     agy: valor("AGY_BIN") || "agy",
     apiKey: valor("GEMINI_API_KEY"),
+    respaldo: valor("FABRICA_RESPALDO") === "claude" ? valor("FABRICA_RESPALDO_MODELO") || CLAUDE_RESPALDO_POR_DEFECTO : "",
     model: motor === "agy"
       ? (rol && valor(`AGY_MODEL_${rol.toUpperCase()}`)) || valor("AGY_MODEL") || MODELO_AGY_POR_ROL[rol] || MODELO_AGY
       : valor("GEMINI_MODEL")
@@ -278,6 +282,58 @@ function pedirGemini(url, init) {
   });
 }
 
+/**
+ * Motor principal y, si está configurado, el respaldo. El error del principal solo llega al
+ * respaldo si hay uno; si no, sigue su curso como antes.
+ * @param {{ primario: () => Promise<string>, respaldo: (() => Promise<string>) | null, avisar?: (m: string) => void }} a
+ * @returns {Promise<{ texto: string, via: "primario" | "respaldo" }>}
+ */
+export async function pedirConRespaldo({ primario, respaldo, avisar = () => {} }) {
+  try {
+    return { texto: await primario(), via: "primario" };
+  } catch (err) {
+    if (!respaldo) throw err;
+    avisar(`motor principal falló (${String(err.message).split("\n")[0]}); revisa el respaldo`);
+    return { texto: await respaldo(), via: "respaldo" };
+  }
+}
+
+/** Claude como revisor de respaldo: sin herramientas, igual que los revisores Gemini (SIN_HERRAMIENTAS). */
+export function argsClaude(model) {
+  return ["-p", "--model", model, "--tools", "", "--output-format", "text"];
+}
+
+/**
+ * Cabecera del informe: el modelo que de verdad respondió y, si hubo diff, el base resuelto y la huella
+ * del código revisado (huella.mjs). El gatekeeper la recalcula para cazar informes de código ya cambiado.
+ * @param {{ rol: string, carril: string, modelo: string, base: string, baseSha?: string, arbol?: string }} c
+ */
+export function cabeceraInforme({ rol, carril, modelo, base, baseSha, arbol }) {
+  const huella = baseSha && arbol ? ` · base_sha: ${baseSha} · arbol: ${arbol}` : "";
+  return `<!-- revisor: ${rol} · carril: ${carril} · modelo: ${modelo} · base: ${base}${huella} -->`;
+}
+
+/** SHA del base y huella del árbol en este instante. Un base que no existe no deja fijar la revisión. */
+export function huellaDeRevision(ref) {
+  const baseSha = resolverBase(ROOT, ref);
+  if (!baseSha) throw new Error(`el base "${ref}" no existe en el repo: no se puede fijar la revisión`);
+  return { baseSha, arbol: huellaDelArbol(ROOT, baseSha) };
+}
+
+/** @param {{ model: string, system: string, prompt: string }} a */
+async function callClaude({ model, system, prompt }) {
+  const cwd = await mkdtemp(path.join(tmpdir(), "ia-factory-claude-"));
+  try {
+    const r = await correrAgy("claude", argsClaude(model), { cwd, entrada: `${system}\n\n${prompt}` });
+    if (r.codigo !== 0) throw new Error(`claude falló (respaldo): ${r.error.trim().slice(0, 300) || `código ${r.codigo}`}`);
+    const texto = r.salida.trim();
+    if (!cumpleFormato(texto)) throw new Error("el respaldo (claude) respondió sin el formato de _formato.md");
+    return texto;
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+}
+
 function git(args) {
   return execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 20 * 1024 * 1024 });
 }
@@ -417,14 +473,24 @@ async function main() {
   const matriz = (await leerSinEnlaces(ROOT, path.join(".revision", args.tarea, "evidencia", "matriz.md"))) ?? "";
   // Antes del diff: un enlace simbólico en el material debe cortar con su propio motivo.
   const material = await materialCarril({ root: ROOT, carril: args.carril, tarea: args.tarea, rol: args.rol });
+  const huella = args.rol === "spec" ? {} : huellaDeRevision(args.base);
   const { prompt, previo, base } = args.rol === "spec" ? await specInput(args.tarea, spec) : { prompt: buildPrompt({ tarea: args.tarea, spec, diff: await collectDiff(args.base), matriz, material }), previo: "", base: args.base };
-  const pedir = (texto) => (cfg.motor === "agy" ? callAgy : callGemini)({ ...cfg, system, prompt: texto });
+  let usado = "";
+  const pedir = async (texto) => {
+    const r = await pedirConRespaldo({
+      primario: () => (cfg.motor === "agy" ? callAgy : callGemini)({ ...cfg, system, prompt: texto }),
+      respaldo: cfg.respaldo ? () => callClaude({ model: cfg.respaldo, system, prompt: texto }) : null,
+      avisar: (m) => process.stderr.write(`${m}\n`)
+    });
+    usado = r.via === "respaldo" ? `claude/${cfg.respaldo}` : cfg.motor === "agy" ? `agy/${cfg.model}` : cfg.model;
+    return r.texto;
+  };
   const opciones = { existe: existeEvidencia(ROOT, args.tarea), specConSupuestos: supuestosDeSpec(spec).length > 0, rol: args.rol };
   const informe = await informeValido(pedir, prompt, (texto) => validarInforme(texto, opciones).problemas);
 
   await mkdir(outDir, { recursive: true });
   const out = path.join(outDir, `${args.rol}.md`);
-  await writeFile(out, `<!-- revisor: ${args.rol} · carril: ${args.carril} · modelo: ${cfg.motor === "agy" ? "agy/" : ""}${cfg.model} · base: ${base} -->\n\n${previo}${informe}\n`);
+  await writeFile(out, `${cabeceraInforme({ rol: args.rol, carril: args.carril, modelo: usado, base, ...huella })}\n\n${previo}${informe}\n`);
   process.stdout.write(`Informe guardado en ${path.relative(ROOT, out)}\n`);
 }
 

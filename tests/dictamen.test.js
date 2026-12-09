@@ -32,7 +32,7 @@ describe("validar (subconjunto de JSON Schema)", () => {
   const rev = () => dictamenDeRevisor({ informe: INFORME_SIN, rol: "codigo", ...base }).dictamen;
   it("acepta un dictamen de revisor, uno de aprobador y uno del gatekeeper", () => {
     expect(validar(rev())).toEqual([]);
-    expect(validar({ tarea: "T9.1", ronda: 1, resultado: "PR", radio: "nucleo", motivos: [] })).toEqual([]);
+    expect(validar({ tarea: "T9.1", ronda: 1, resultado: "PR", estado: "DONE_WITH_FOLLOWUPS", radio: "nucleo", motivos: [] })).toEqual([]);
   });
   it("dice qué campo falla", () => {
     expect(validar({ ...rev(), hash_informe: "abc" }).join("\n")).toMatch(/hash_informe|no cumple/);

@@ -7,6 +7,8 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { emitirRevisor, emitirAprobador } from "../skills/ia-factory/plantillas/revision/scripts/revision/dictamen.mjs";
 import { integrar, ejecutar, tituloPr, cuerpoPr } from "../skills/ia-factory/plantillas/revision/scripts/revision/integrar.mjs";
+import { resolverBase, huellaDelArbol } from "../skills/ia-factory/plantillas/revision/scripts/revision/huella.mjs";
+import { cabeceraInforme } from "../skills/ia-factory/plantillas/revision/scripts/revision/gemini.mjs";
 
 const ENV = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
 const git = (cwd, ...a) => execFileSync("git", a, { cwd, encoding: "utf8", env: { ...process.env, ...ENV } });
@@ -197,8 +199,12 @@ describe("de punta a punta", () => {
     const dir = path.join(repo, ".revision/T9.1");
     const roles = ["seguridad", "logica", "codigo"];
     writeFileSync(path.join(dir, "via.md"), "# Vía de T9.1: SDD\n- Revisores (paso 4): `seguridad`, `logica`, `codigo`\n");
+    // Como gemini.mjs: la huella del código tal como está al revisar (el commit no la cambia).
+    const baseSha = resolverBase(repo, "main");
+    const arbol = huellaDelArbol(repo, baseSha);
     for (const rol of roles) {
-      writeFileSync(path.join(dir, `${rol}.md`), SIN);
+      const cabecera = cabeceraInforme({ rol, carril: "software", modelo: "agy/test", base: "main", baseSha, arbol });
+      writeFileSync(path.join(dir, `${rol}.md`), `${cabecera}\n\n${SIN}`);
       await emitirRevisor({ raiz: repo, tarea: "T9.1", ronda: 1, rol });
     }
     writeFileSync(path.join(dir, "veredicto.md"), `# Veredicto: APROBADO\n${CONTRATO}`);

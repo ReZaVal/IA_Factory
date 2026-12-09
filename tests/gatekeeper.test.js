@@ -2,6 +2,7 @@
 // al agente. Fixtures reales con emitirRevisor/emitirAprobador; la suite se simula.
 import { describe, it, expect, beforeEach } from "vitest";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -13,21 +14,26 @@ const SIN = `## Veredicto: SIN BLOQUEANTES\n\n## Hallazgos\n| # | Severidad | Ar
 const CON = `## Veredicto: CON BLOQUEANTES\n\n## Hallazgos\n| # | Severidad | Archivo:línea | Hallazgo | Corrección sugerida |\n|---|---|---|---|---|\n| 1 | HIGH | a.js:1 | Falla | Arreglar |\n${CONTRATO}`;
 const JUICIO = { hallazgos_confirmados: [], hallazgos_descartados: [], criterios: [{ numero: 1, modo: "ejecutado", evidencia: "matriz.md" }], tests: { comando: "npm test", salida: 0, fecha: "2026-11-09T00:00:00Z" } };
 const via = (v, roles) => `# Vía de T9.1: ${v}\n- Revisores (paso 4): ${roles.map((r) => `\`${r}\``).join(", ")}\n- Merge: x\n`;
+const SHA = "a".repeat(40);
+// Árbol sin cambios: la huella de un conjunto vacío. Así los tests de CLI (sin git) coinciden con el real.
+const HUELLA = createHash("sha256").update("").digest("hex");
+const OTRA = "c".repeat(64);
+const cabecera = (rol) => `<!-- revisor: ${rol} · carril: software · modelo: x · base: HEAD · base_sha: ${SHA} · arbol: ${HUELLA} -->\n\n`;
 const verde = () => ({ salida: 0, resumen: "ok" });
 const rojo = () => ({ salida: 1, resumen: "1 falló" });
 
 let raiz, dir;
 const escribir = (f, t) => writeFileSync(path.join(dir, f), t);
 const leer = (f) => readFileSync(path.join(dir, f), "utf8");
-const base = (extra = {}) => ({ raiz, tarea: "T9.1", ronda: 1, radio: "bajo", automerge: true, correrTests: verde, ...extra });
+const base = (extra = {}) => ({ raiz, tarea: "T9.1", ronda: 1, radio: "bajo", automerge: true, correrTests: verde, huellaDe: () => HUELLA, ...extra });
 const calculaNucleo = () => ({ radio: "nucleo", motivos: ["toca el núcleo: `package.json`"] });
 const calculaBajo = () => ({ radio: "bajo", motivos: [] });
 
 /** Una ronda completa y válida; `informes` pisa el informe de algún rol. */
-async function ronda({ v = "SDD", roles = ["seguridad", "logica", "codigo"], informes = {}, juicio = JUICIO, veredicto = "APROBADO" } = {}) {
+async function ronda({ v = "SDD", roles = ["seguridad", "logica", "codigo"], informes = {}, juicio = JUICIO, veredicto = "APROBADO", sinCabecera = false } = {}) {
   escribir("via.md", via(v, roles));
   for (const rol of roles) {
-    escribir(`${rol}.md`, informes[rol] ?? SIN);
+    escribir(`${rol}.md`, (sinCabecera ? "" : cabecera(rol)) + (informes[rol] ?? SIN));
     await emitirRevisor({ raiz, tarea: "T9.1", ronda: 1, rol });
   }
   escribir("veredicto.md", `# Veredicto: ${veredicto}\n${CONTRATO}`);
@@ -132,7 +138,7 @@ describe("gatekeeper.evaluar", () => {
     await ronda();
     await emitirRevisor({ raiz, tarea: "T9.1", ronda: 1, rol: "codigo" }); // mismo texto: sigue válido
     expect((await evaluar(base())).resultado).toBe("MERGE");
-    escribir("codigo.md", CON);
+    escribir("codigo.md", cabecera("codigo") + CON);
     await emitirRevisor({ raiz, tarea: "T9.1", ronda: 1, rol: "codigo" }); // revisor cambió tras el aprobador
     expect((await evaluar(base())).motivos.join()).toMatch(/aprobador/);
   });
@@ -155,6 +161,38 @@ describe("gatekeeper.evaluar", () => {
     const vistos = [];
     await evaluar(base({ tests: "npm run t", correrTests: (c, r) => (vistos.push([c, r]), verde()) }));
     expect(vistos).toEqual([["npm run t", raiz]]);
+  });
+});
+
+describe("huella del código revisado (mejora 1)", () => {
+  it("un informe sin base_sha ni arbol (formato viejo) → RECHAZADO: hay que revisar de nuevo", async () => {
+    await ronda({ sinCabecera: true });
+    const r = await evaluar(base());
+    expect(r.resultado).toBe("RECHAZADO");
+    expect(r.motivos.join()).toMatch(/no trae huella del código/);
+  });
+
+  it("el código cambió después de revisar (la huella actual no coincide) → RECHAZADO", async () => {
+    await ronda();
+    const r = await evaluar(base({ huellaDe: () => OTRA }));
+    expect(r.resultado).toBe("RECHAZADO");
+    expect(r.motivos.join()).toMatch(/revisó otro código/);
+  });
+
+  it("la huella se recalcula con el base_sha del informe, no con el de la CLI", async () => {
+    await ronda();
+    const pedidos = [];
+    await evaluar(base({ huellaDe: (raiz, sha) => (pedidos.push(sha), HUELLA) }));
+    expect(pedidos).toEqual([SHA, SHA, SHA]);
+  });
+});
+
+describe("estado del cierre (mejora 3)", () => {
+  it("MERGE → DONE, PR → DONE_WITH_FOLLOWUPS, RECHAZADO → BLOCKED", async () => {
+    await ronda();
+    expect((await evaluar(base())).estado).toBe("DONE");
+    expect((await evaluar(base({ radio: "nucleo" }))).estado).toBe("DONE_WITH_FOLLOWUPS");
+    expect((await evaluar(base({ correrTests: rojo }))).estado).toBe("BLOCKED");
   });
 });
 

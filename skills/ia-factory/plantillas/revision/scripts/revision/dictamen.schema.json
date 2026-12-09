@@ -95,11 +95,12 @@
     },
     "gatekeeper": {
       "type": "object",
-      "required": ["tarea", "ronda", "resultado", "radio", "motivos"],
+      "required": ["tarea", "ronda", "resultado", "estado", "radio", "motivos"],
       "properties": {
         "tarea": { "$ref": "#/$defs/tarea" },
         "ronda": { "type": "integer", "minimum": 1 },
         "resultado": { "enum": ["MERGE", "PR", "RECHAZADO"] },
+        "estado": { "enum": ["DONE", "DONE_WITH_FOLLOWUPS", "BLOCKED"] },
         "radio": { "enum": ["bajo", "nucleo"] },
         "motivos": { "type": "array", "items": { "type": "string" } }
       }

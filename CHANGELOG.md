@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 — en desarrollo
+- **Huella del código revisado (mejora de la revisión de competidores, the-lab):** cada informe lleva `base_sha` y `arbol`
+  (hash del contenido del diff, `scripts/revision/huella.mjs`). El gatekeeper recalcula la huella y rechaza un informe si el
+  código cambió después de revisar, o si el informe no trae huella. **Actualiza los proyectos ya instalados:** copia
+  `scripts/revision/` completo (incluido `huella.mjs`), `gemini.mjs`, `gatekeeper.mjs` y `dictamen.schema.json`; los
+  informes de 1.1 hay que regenerarlos antes del gatekeeper.
+- **Revisor de respaldo, opt-in (the-lab):** `FABRICA_RESPALDO=claude` (y `FABRICA_RESPALDO_MODELO`, por defecto
+  `claude-sonnet-5-5`) hace que, si el motor Gemini falla, el informe lo escriba Claude sin herramientas. Apagado por
+  defecto: sin la variable no cambia nada. La cabecera del informe registra el modelo que respondió.
+- **Estado del cierre (inspirado en hydraia):** `gatekeeper.json` y su salida traen `estado`: `DONE` (MERGE),
+  `DONE_WITH_FOLLOWUPS` (PR) o `BLOCKED` (RECHAZADO).
+
 ## 1.1.0 — en desarrollo
 - **Carril investigación, rescatado de una rama vieja:** plantilla `dominio-investigacion.md` (se instala con el carril; el
   material de los revisores ya la leía y no existía); los roles piden rutas relativas en las sondas; `revision.md`

@@ -59,6 +59,8 @@ const NUEVOS_1_1 = [
   "scripts/revision/spec.mjs",
   "scripts/revision/via.mjs"
 ];
+// Nuevos en 1.2 (huella del código revisado).
+const NUEVOS_1_2 = ["scripts/revision/huella.mjs"];
 
 function archivos(dir, base = dir) {
   return readdirSync(dir).flatMap((f) => {
@@ -81,7 +83,7 @@ function instalar(...args) {
 describe("instalar.sh", () => {
   it("--carril software = 1.0 --con-revision + lo nuevo de 1.1", () => {
     const { lista, dir } = instalar("--carril", "software");
-    expect(lista).toEqual([...ARCHIVOS_1_0, ...NUEVOS_1_1].sort());
+    expect(lista).toEqual([...ARCHIVOS_1_0, ...NUEVOS_1_1, ...NUEVOS_1_2].sort());
     expect(statSync(path.join(dir, "scripts/revision/capturas.sh")).mode & 0o111).toBeTruthy();
     expect(statSync(path.join(dir, "scripts/fabrica/worktree.sh")).mode & 0o111).toBeTruthy();
     expect(readFileSync(path.join(dir, ".gitignore"), "utf8")).toMatch(/^\.revision\/$/m);

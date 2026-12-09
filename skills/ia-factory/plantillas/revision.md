@@ -292,6 +292,17 @@ Formato común de informes: `scripts/revision/roles/_formato.md`
 - **Errores de la API:** `gemini.mjs` reintenta hasta 3 veces los 503 y los 429
   por minuto (backoff con jitter, o la espera que pida la API). Con `limit: 0`,
   cuota diaria agotada o 404 falla de inmediato y dice qué hacer.
+- **Revisor de respaldo (opt-in, `1.2.0`):** con `FABRICA_RESPALDO=claude` en `.env.local`, si el motor Gemini falla
+  (cuota, 503, respuesta sin formato) el informe lo escribe Claude (`FABRICA_RESPALDO_MODELO`, por defecto
+  `claude-sonnet-5-5`), sin herramientas, con la misma constitución y spec. La cabecera del informe dice qué modelo
+  respondió (`modelo: claude/...`). **Ojo:** así el código sale también a Anthropic, igual que con el constructor.
+  Sin la variable, nada cambia.
+- **Huella del código revisado (`1.2.0`):** cada informe lleva `base_sha` (el SHA del base al revisar) y `arbol` (hash
+  del contenido del diff). El gatekeeper lo recalcula y rechaza un informe si el código cambió después de revisar, o si
+  el informe no trae huella (los informes de la 1.1 hay que regenerarlos). Un informe de la misma ronda sirve tras
+  el commit: la huella no depende de si los archivos están en el índice o en un commit.
+- **Cierre del gatekeeper (`1.2.0`):** `gatekeeper.json` y la salida traen `estado`: `DONE` (MERGE), `DONE_WITH_FOLLOWUPS`
+  (PR: lo que hay que revisar a mano) o `BLOCKED` (RECHAZADO: se lleva al usuario).
 - **Cuota agotada (cualquier motor, también Claude):** la fábrica sale con `3`
   y dice con qué orden relanzar cuando se reinicie; no gasta ronda.
 - **Qué sale a Google:** `_contexto.md`, la constitución del carril, la spec,

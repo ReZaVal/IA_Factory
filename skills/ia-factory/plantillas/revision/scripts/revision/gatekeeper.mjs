@@ -17,8 +17,17 @@ import { fileURLToPath } from "node:url";
 import { radioDe } from "./radio.mjs";
 import { parseDotenv } from "./gemini.mjs";
 import { validar, textoDictamen, dictamenDeRevisor, dictamenDeAprobador, ESQUEMA } from "./dictamen.mjs";
+import { huellaDelArbol } from "./huella.mjs";
 
 const leer = (ruta) => readFile(ruta, "utf8").catch(() => null);
+
+/** Cierre que el gatekeeper declara por resultado: el humano ve si hay algo que hacer (mejora 3). */
+export const ESTADO = { MERGE: "DONE", PR: "DONE_WITH_FOLLOWUPS", RECHAZADO: "BLOCKED" };
+
+/** Base (SHA) y huella del código que el revisor declara en la cabecera de su informe (gemini.mjs). */
+export function huellaDeInforme(informe) {
+  return { baseSha: informe.match(/base_sha:\s*([a-f0-9]{40})/)?.[1] ?? null, arbol: informe.match(/arbol:\s*([a-f0-9]{64})/)?.[1] ?? null };
+}
 
 /**
  * Comando de la suite del proyecto (L23): `FABRICA_TESTS` del entorno o de `<raiz>/.env.local`, como en la fábrica.
@@ -42,7 +51,7 @@ export function leerVia(via) {
 }
 
 /** El dictamen de un revisor debe ser el que sale hoy de su informe: si no, está alterado o viejo. */
-async function revisarRevisor({ dir, tarea, ronda, rol }) {
+async function revisarRevisor({ raiz, dir, tarea, ronda, rol, huellaDe }) {
   const informe = await leer(path.join(dir, `${rol}.md`));
   const texto = await leer(path.join(dir, `${rol}.dictamen.json`));
   if (informe === null) return { motivos: [`falta el informe de ${rol}`] };
@@ -58,7 +67,17 @@ async function revisarRevisor({ dir, tarea, ronda, rol }) {
   const { dictamen, problemas: p2 } = dictamenDeRevisor({ informe, tarea, ronda, rol });
   if (!dictamen) return { motivos: p2.map((p) => `informe de ${rol}: ${p}`) };
   if (textoDictamen(dictamen) !== texto) return { motivos: [`el dictamen de ${rol} no coincide con su informe (alterado o de otra ronda)`] };
+  const huella = await revisarHuella({ raiz, informe, rol, huellaDe });
+  if (huella) return { motivos: [huella] };
   return { dictamen: actual, motivos: [] };
+}
+
+/** El informe debe declarar el base y la huella con que se revisó, y la huella de hoy debe coincidir. */
+async function revisarHuella({ raiz, informe, rol, huellaDe }) {
+  const { baseSha, arbol } = huellaDeInforme(informe);
+  if (!baseSha || !arbol) return `el informe de ${rol} no trae huella del código (base_sha/arbol): revísalo de nuevo con la fábrica actual`;
+  if ((await huellaDe(raiz, baseSha)) !== arbol) return `el informe de ${rol} revisó otro código (cambió después de revisar): revísalo de nuevo`;
+  return null;
 }
 
 async function revisarAprobador({ dir, tarea, ronda, revisores }) {
@@ -89,18 +108,18 @@ export function correrSuite(comando, raiz) {
 /**
  * @param {{ raiz: string, tarea: string, ronda: number, tests?: string, radio?: "bajo"|"nucleo", base?: string, automerge?: boolean, calcularRadio?: typeof radioDe,
  *   correrTests?: (comando: string, raiz: string) => { salida: number, resumen: string } }} a
- * @returns {Promise<{ tarea: string, ronda: number, resultado: "MERGE"|"PR"|"RECHAZADO", radio: "bajo"|"nucleo", motivos: string[] }>}
+ * @returns {Promise<{ tarea: string, ronda: number, resultado: "MERGE"|"PR"|"RECHAZADO", estado: "DONE"|"DONE_WITH_FOLLOWUPS"|"BLOCKED", radio: "bajo"|"nucleo", motivos: string[] }>}
  */
-export async function evaluar({ raiz, tarea, ronda, tests = comandoDeTests(raiz) ?? "npm test", radio, base, automerge = false, correrTests = correrSuite, calcularRadio = radioDe }) {
+export async function evaluar({ raiz, tarea, ronda, tests = comandoDeTests(raiz) ?? "npm test", radio, base, automerge = false, correrTests = correrSuite, calcularRadio = radioDe, huellaDe = huellaDelArbol }) {
   const dir = path.join(raiz, ".revision", tarea);
   const viaTexto = await leer(path.join(dir, "via.md"));
   const calculado = radio ? null : calcularRadio(raiz, base ?? viaTexto?.match(/<!--\s*base:\s*(\S+)\s*-->/)?.[1] ?? "HEAD");
   radio ??= calculado.radio;
-  const rechazo = (motivos) => ({ tarea, ronda, resultado: "RECHAZADO", radio, motivos });
+  const rechazo = (motivos) => ({ tarea, ronda, resultado: "RECHAZADO", estado: ESTADO.RECHAZADO, radio, motivos });
   const via = leerVia(viaTexto);
   if (!via) return rechazo(["falta via.md o no dice la vía y los revisores: no se sabe qué dictámenes exigir"]);
 
-  const hechos = await Promise.all(via.roles.map((rol) => revisarRevisor({ dir, tarea, ronda, rol })));
+  const hechos = await Promise.all(via.roles.map((rol) => revisarRevisor({ raiz, dir, tarea, ronda, rol, huellaDe })));
   const motivos = hechos.flatMap((h) => h.motivos);
   const revisores = hechos.flatMap((h) => (h.dictamen ? [h.dictamen] : []));
   if (revisores.length === via.roles.length) motivos.push(...(await revisarAprobador({ dir, tarea, ronda, revisores })));
@@ -115,7 +134,8 @@ export async function evaluar({ raiz, tarea, ronda, tests = comandoDeTests(raiz)
   if (via.via === "FTD") aparte.push("vía FTD: nunca merge automático (D9)");
   if (radio !== "bajo") aparte.push(`va a PR (D4): ${calculado?.motivos.join("; ") ?? "radio forzado a núcleo"}`);
   if (radio === "bajo" && !automerge) aparte.push("el proyecto no activó el auto-merge (D18): va a PR");
-  return { tarea, ronda, resultado: aparte.length ? "PR" : "MERGE", radio, motivos: aparte.length ? aparte : ["4/4 dictámenes vigentes, suite en verde, radio bajo"] };
+  const resultado = aparte.length ? "PR" : "MERGE";
+  return { tarea, ronda, resultado, estado: ESTADO[resultado], radio, motivos: aparte.length ? aparte : ["4/4 dictámenes vigentes, suite en verde, radio bajo"] };
 }
 
 async function main() {
@@ -131,7 +151,7 @@ async function main() {
   const problemas = validar(veredicto, ESQUEMA.$defs.gatekeeper, ESQUEMA);
   if (problemas.length) throw new Error(`veredicto del gatekeeper inválido: ${problemas.join("; ")}`);
   if (existsSync(path.join(raiz, ".revision", tarea))) await writeFile(path.join(raiz, ".revision", tarea, "gatekeeper.json"), textoDictamen(veredicto));
-  process.stdout.write(`${veredicto.resultado}: ${veredicto.motivos.join("; ")}\n`);
+  process.stdout.write(`${veredicto.resultado} (${veredicto.estado}): ${veredicto.motivos.join("; ")}\n`);
   process.exitCode = veredicto.resultado === "RECHAZADO" ? 2 : 0;
 }
 

@@ -57,7 +57,7 @@ describe("forbiddenPaths", () => {
 
 describe("loadConfig", () => {
   it("por defecto usa agy con el modelo de D13, sin clave", () => {
-    expect(loadConfig({}, "")).toEqual({ motor: "agy", agy: "agy", model: "gemini-4-neon-medium", apiKey: "" });
+    expect(loadConfig({}, "")).toEqual({ motor: "agy", agy: "agy", model: "gemini-4-neon-medium", apiKey: "", respaldo: "" });
   });
 
   it("AGY_MODEL y AGY_BIN cambian el modelo y el ejecutable; GEMINI_MODEL no aplica a agy", () => {
