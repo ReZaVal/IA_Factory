@@ -68,14 +68,45 @@ function validarCambio(libro, entradas, cambio) {
   return null;
 }
 
+const CABECERA_BITACORA = ['Fecha', 'Actor', 'Hoja', 'Celda', 'Anterior', 'Nuevo'];
+
+function textoCelda(valor) {
+  if (valor === null || valor === undefined) return '';
+  if (valor instanceof Date) return valor.toISOString();
+  return String(valor);
+}
+
+/** Hoja Bitácora (E5): se crea la primera vez y nunca se borran filas. */
+function bitacoraDe(libro) {
+  const existente = libro.getWorksheet('Bitácora');
+  if (existente) return existente;
+  const ws = libro.addWorksheet('Bitácora');
+  ws.addRow(CABECERA_BITACORA);
+  ws.getRow(1).font = { bold: true };
+  return ws;
+}
+
+function registrarEnBitacora(libro, actor, cambios) {
+  const bit = bitacoraDe(libro);
+  const fecha = new Date().toISOString();
+  for (const { hoja, celda, valor } of cambios) {
+    const anterior = libro.getWorksheet(hoja).getCell(celda).value;
+    bit.addRow([fecha, actor, hoja, celda, textoCelda(anterior), textoCelda(valor)]);
+  }
+}
+
 /**
  * Escribe un lote de cambios en el libro, solo si todos pasan la lista blanca.
+ * Cada cambio deja una fila en la hoja Bitácora (E5); un actor es obligatorio.
  * @param {string} rutaLibro
  * @param {string} rutaEntradas  JSON { hoja: ["B5:D16", ...] }
  * @param {Array<{hoja: string, celda: string, valor: string|number|boolean|Date|null}>} cambios
+ * @param {{actor: string}} opciones  quién hace el cambio (E5)
  * @returns {Promise<{escritas: number}>}
  */
-export async function escribirEntradas(rutaLibro, rutaEntradas, cambios) {
+export async function escribirEntradas(rutaLibro, rutaEntradas, cambios, opciones = {}) {
+  const actor = typeof opciones.actor === 'string' ? opciones.actor.trim() : '';
+  if (!actor) throw new Error('escritura rechazada: falta el actor (E5)');
   const entradas = await cargarEntradas(rutaEntradas);
   const libro = new ExcelJS.Workbook();
   await libro.xlsx.readFile(rutaLibro);
@@ -87,6 +118,9 @@ export async function escribirEntradas(rutaLibro, rutaEntradas, cambios) {
     throw new Error(`escritura rechazada (ningún cambio aplicado):\n- ${errores.join('\n- ')}`);
   }
 
+  // Anterior se lee antes de escribir; la bitácora se registra antes de guardar,
+  // así el archivo nunca queda con un cambio sin su fila (E5).
+  registrarEnBitacora(libro, actor, cambios);
   for (const { hoja, celda, valor } of cambios) {
     libro.getWorksheet(hoja).getCell(celda).value = valor;
   }

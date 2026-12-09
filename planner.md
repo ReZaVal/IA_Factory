@@ -115,8 +115,8 @@ Diseño en `docs/propuesta-carril-excel.md` (opción B). Solo datos sintéticos;
 |---|---|---|---|---|
 | ✅ T8.1 | `constitucion-excel.md` (reglas E1-E8: sin datos de terceros, solo celdas de entrada, sin fórmulas tocadas) | — | 1 | Constitución; el registro en el mapa del cliente se hace al instalar (`T8.5`) |
 | ✅ T8.2 | Escritura en lista blanca (`escribir.mjs`): solo celdas de `entradas.json`; rechaza fórmulas y valores con "="; todo o nada | T8.1 | 1 | 10 tests (`carril-excel-escritura.test.js`) |
-| ⬜ T8.3 | Gatekeeper determinista: estructura, errores de fórmula (recálculo), cuadre de resúmenes (generaliza `verificar.py`) | T8.1 | 1 | Dictamen JSON como en `T2.1` |
-| ⬜ T8.4 | Hoja `Bitácora` (quién, qué celda, antes/después) escrita por la herramienta | T8.2 | 1 | Cada escritura deja una fila |
+| 🟡 T8.3 | Gatekeeper determinista (`validar.mjs`): estructura y fórmulas de resumen ✅; **errores de fórmula y cuadre ⬜ bloqueados**: no hay motor de cálculo libre en Node (HyperFormula es propietario) | T8.1 | 1 | Dictamen JSON (`estado`, `hallazgos`, `verificado`); `verificado` declara lo que sí se comprobó |
+| ✅ T8.4 | Hoja `Bitácora` (fecha, actor, hoja, celda, anterior, nuevo), obligatoria por escritura; actor obligatorio; la fila se escribe en el mismo guardado que el cambio | T8.2 | 1 | 14 tests de escritura y bitácora en verde |
 | ⬜ T8.5 | `instalar.sh --carril excel` y plantilla de libro sintético (`generar.py` como plantilla) | T8.1-T8.4 | 1 | Instalación en carpeta temporal + `npm test` |
 | ⬜ T8.6 | Prueba de punta a punta con el libro sintético de 12 personas | T8.5 | 1 | Corrida en verde; CHANGELOG y versión |
 
@@ -212,6 +212,7 @@ repos privados; (3) los carriles 3-5 dependen de tener proyectos de prueba
 | S-66 | 2026-12-05 | T1.17 | ✅ | `T1.17` redefinida a pedido del dueño: `revisor-codigo` → Hydrogen (rol Gemini `codigo`, `roles/codigo.md`; sin agente de Claude) y **`aprobador` se queda en Opus**. Había empezado el aprobador Gemini (script que corre los tests y sella el juicio) y lo deshice entero antes de commitear. Tests de `fabrica` migrados a `gemini codigo`; `instalar.test.js` al día | **Dueño: medir Hydrogen como revisor de código con defectos sembrados (cuesta cuota de `agy`); o nueva tarea** |
 | S-67 | 2026-12-09 | Fase 8 | 🟡 | Dueño responde las 4 preguntas de `docs/propuesta-carril-excel.md`: sin datos de terceros, opción B, nada fuera del libro, libro sintético del spike. Registrado `D29` en `memoria.md §3`; Fase 8 abierta (`T8.1`-`T8.6`, ⬜) y fase activa en `manager.md`. Sin código del carril aún | **Dueño: confirmar que empiece `T8.1` (constitución) y `T8.2` (escritura en lista blanca)** |
 | S-68 | 2026-12-09 | T8.1, T8.2 | ✅ | Constitución `constitucion-excel.md` (E1-E8) y `escribir.mjs` con lista blanca, fórmulas y todo o nada (TDD: 10 tests en rojo y luego en verde). `exceljs` 4.4.0 como devDependency. Suite 36 archivos / 700 tests en verde; plugin validate ok. **Pendiente de T8.2:** la bitácora (E5) llega con `T8.4`; hasta entonces una escritura no deja rastro | **Dueño: confirmar `T8.3` (gatekeeper determinista) y `T8.4` (bitácora)** |
+| S-69 | 2026-12-09 | T8.3, T8.4 | 🟡 | `T8.4` ✅: bitácora obligatoria y actor obligatorio. `T8.3` parcial: `validar.mjs` comprueba hojas, encabezados y fórmulas de resumen (dictamen con `verificado`). **Bloqueo:** comprobar errores de fórmula y cuadre exige evaluar fórmulas; HyperFormula es propietario (clave de licencia) y no hay LibreOffice en esta máquina. Suite 37 archivos / 710 tests en verde | **Dueño: elegir motor de cálculo para `T8.3` (ver opciones en la respuesta)** |
 
 ## 7. Cómo se mantiene vivo
 Al cerrar tarea: ✅ + fila en §6. Al cerrar fase: recalcular §2 y §5, colapsar
