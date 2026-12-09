@@ -113,8 +113,8 @@ Diseño en `docs/propuesta-carril-excel.md` (opción B). Solo datos sintéticos;
 
 | ID | Tarea | Dep. | Ses. | Criterio de salida |
 |---|---|---|---|---|
-| ⬜ T8.1 | `constitucion-excel.md` (reglas duras: sin datos de terceros, solo celdas de entrada, sin fórmulas tocadas) y registro en el mapa de documentos | — | 1 | Constitución + mapa actualizado |
-| ⬜ T8.2 | Herramienta de escritura en lista blanca: solo celdas de entrada declaradas; rechaza tocar fórmulas o hojas de resumen | T8.1 | 1 | Tests: escritura fuera de lista → error |
+| ✅ T8.1 | `constitucion-excel.md` (reglas E1-E8: sin datos de terceros, solo celdas de entrada, sin fórmulas tocadas) | — | 1 | Constitución; el registro en el mapa del cliente se hace al instalar (`T8.5`) |
+| ✅ T8.2 | Escritura en lista blanca (`escribir.mjs`): solo celdas de `entradas.json`; rechaza fórmulas y valores con "="; todo o nada | T8.1 | 1 | 10 tests (`carril-excel-escritura.test.js`) |
 | ⬜ T8.3 | Gatekeeper determinista: estructura, errores de fórmula (recálculo), cuadre de resúmenes (generaliza `verificar.py`) | T8.1 | 1 | Dictamen JSON como en `T2.1` |
 | ⬜ T8.4 | Hoja `Bitácora` (quién, qué celda, antes/después) escrita por la herramienta | T8.2 | 1 | Cada escritura deja una fila |
 | ⬜ T8.5 | `instalar.sh --carril excel` y plantilla de libro sintético (`generar.py` como plantilla) | T8.1-T8.4 | 1 | Instalación en carpeta temporal + `npm test` |
@@ -211,6 +211,7 @@ repos privados; (3) los carriles 3-5 dependen de tener proyectos de prueba
 | S-65 | 2026-12-05 | T1.16 | ✅ | Comando de roles: `roles.mjs listar | asignar` (agentes de Claude según `.claude/agents/` y revisores Gemini; valida contra `agy models` y alias/id de Claude; escribe `.env.local`). Nueva `FABRICA_MODEL_<ROL>` → `--model` en `argsClaude` (probado con `claude -p`: pisa el `model:` del agente). Bug evitado: un rol llamado `constructor` chocaba con `Object.prototype.constructor` (`Object.hasOwn`). 12 tests nuevos; suite 33 archivos / 667 tests en verde; `claude plugin validate .` ok; probado con `agy` real. `revision.md ## 6` explica cómo añadir un proveedor (OpenAI, `D27`). Quitada de `manager.md` la línea de `.claude/` | **Dueño: abrir `T1.17` (aprobador y revisor de código a Hydrogen; Hydrogen sigue en `agy models`)** |
 | S-66 | 2026-12-05 | T1.17 | ✅ | `T1.17` redefinida a pedido del dueño: `revisor-codigo` → Hydrogen (rol Gemini `codigo`, `roles/codigo.md`; sin agente de Claude) y **`aprobador` se queda en Opus**. Había empezado el aprobador Gemini (script que corre los tests y sella el juicio) y lo deshice entero antes de commitear. Tests de `fabrica` migrados a `gemini codigo`; `instalar.test.js` al día | **Dueño: medir Hydrogen como revisor de código con defectos sembrados (cuesta cuota de `agy`); o nueva tarea** |
 | S-67 | 2026-12-09 | Fase 8 | 🟡 | Dueño responde las 4 preguntas de `docs/propuesta-carril-excel.md`: sin datos de terceros, opción B, nada fuera del libro, libro sintético del spike. Registrado `D29` en `memoria.md §3`; Fase 8 abierta (`T8.1`-`T8.6`, ⬜) y fase activa en `manager.md`. Sin código del carril aún | **Dueño: confirmar que empiece `T8.1` (constitución) y `T8.2` (escritura en lista blanca)** |
+| S-68 | 2026-12-09 | T8.1, T8.2 | ✅ | Constitución `constitucion-excel.md` (E1-E8) y `escribir.mjs` con lista blanca, fórmulas y todo o nada (TDD: 10 tests en rojo y luego en verde). `exceljs` 4.4.0 como devDependency. Suite 36 archivos / 700 tests en verde; plugin validate ok. **Pendiente de T8.2:** la bitácora (E5) llega con `T8.4`; hasta entonces una escritura no deja rastro | **Dueño: confirmar `T8.3` (gatekeeper determinista) y `T8.4` (bitácora)** |
 
 ## 7. Cómo se mantiene vivo
 Al cerrar tarea: ✅ + fila en §6. Al cerrar fase: recalcular §2 y §5, colapsar
