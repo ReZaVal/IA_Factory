@@ -1,5 +1,7 @@
 # agente.md — Contrato de operación para el agente de IA de IA Factory
 
+> **Nota para visitantes:** este archivo es el contrato de operación del agente que construye IA Factory. Si llegaste buscando cómo instalarla en tu proyecto, empieza por [README.md](README.md) o [llms.txt](llms.txt).
+
 Punto de entrada para cualquier modelo (Claude, GPT, Gemini u otro) que retome
 IA Factory en una sesión nueva sin memoria de las anteriores. Describe
 capacidades, no nombres de tool. No repite los otros documentos: dice a cuál ir.
