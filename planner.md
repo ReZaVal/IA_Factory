@@ -107,6 +107,19 @@ Sale del proyecto por decisión del dueño (S-37). Las tareas `T5.1`-`T5.5` se e
 Sale del plan por decisión del dueño (S-64). `T6.1` y `T6.2` se eliminan; el ID `Fase 6` no se reutiliza.
 OpenAI queda como proveedor opcional que otro usuario configura (ver `T1.16`).
 
+### Fase 8 — Carril Excel (ejecutar y dar seguimiento desde un libro, `D29`) ⬜
+Diseño en `docs/propuesta-carril-excel.md` (opción B). Solo datos sintéticos; nada fuera del libro. Spike previo en
+`spikes/excel-capacitacion/` (su `verificar.py` es la base de `T8.3`).
+
+| ID | Tarea | Dep. | Ses. | Criterio de salida |
+|---|---|---|---|---|
+| ⬜ T8.1 | `constitucion-excel.md` (reglas duras: sin datos de terceros, solo celdas de entrada, sin fórmulas tocadas) y registro en el mapa de documentos | — | 1 | Constitución + mapa actualizado |
+| ⬜ T8.2 | Herramienta de escritura en lista blanca: solo celdas de entrada declaradas; rechaza tocar fórmulas o hojas de resumen | T8.1 | 1 | Tests: escritura fuera de lista → error |
+| ⬜ T8.3 | Gatekeeper determinista: estructura, errores de fórmula (recálculo), cuadre de resúmenes (generaliza `verificar.py`) | T8.1 | 1 | Dictamen JSON como en `T2.1` |
+| ⬜ T8.4 | Hoja `Bitácora` (quién, qué celda, antes/después) escrita por la herramienta | T8.2 | 1 | Cada escritura deja una fila |
+| ⬜ T8.5 | `instalar.sh --carril excel` y plantilla de libro sintético (`generar.py` como plantilla) | T8.1-T8.4 | 1 | Instalación en carpeta temporal + `npm test` |
+| ⬜ T8.6 | Prueba de punta a punta con el libro sintético de 12 personas | T8.5 | 1 | Corrida en verde; CHANGELOG y versión |
+
 ### Fase 7 — Ingesta asíncrona (postergada, `D7`) ⬜
 Se detalla al activarse: webhooks (Sentry, GitHub issues), cola, motor `.rsc/`,
 hosting. 5 sesiones estimadas.
@@ -197,6 +210,7 @@ repos privados; (3) los carriles 3-5 dependen de tener proyectos de prueba
 | S-64 | 2026-12-05 | — | ✅ | Dueño descarta OpenAI (`D27`, reemplaza `D6`): se retiran `T6.1`/`T6.2` y la Fase 6; queda como proveedor opcional. Explicada la Fase 7 (sigue postergada). Nueva `T1.16`: comando de roles para listar modelos y asignarlos a todos los roles. Solo documentación; luego cambios de modelo por rol (`D28`: constructor y probador a Sonnet, spec a Neon) y nueva `T1.17` | **Dueño: abrir `T1.16`/`T1.17`; decidir `.claude/` en `manager.md` (ya se ignora en `54f34ab`)** |
 | S-65 | 2026-12-05 | T1.16 | ✅ | Comando de roles: `roles.mjs listar | asignar` (agentes de Claude según `.claude/agents/` y revisores Gemini; valida contra `agy models` y alias/id de Claude; escribe `.env.local`). Nueva `FABRICA_MODEL_<ROL>` → `--model` en `argsClaude` (probado con `claude -p`: pisa el `model:` del agente). Bug evitado: un rol llamado `constructor` chocaba con `Object.prototype.constructor` (`Object.hasOwn`). 12 tests nuevos; suite 33 archivos / 667 tests en verde; `claude plugin validate .` ok; probado con `agy` real. `revision.md ## 6` explica cómo añadir un proveedor (OpenAI, `D27`). Quitada de `manager.md` la línea de `.claude/` | **Dueño: abrir `T1.17` (aprobador y revisor de código a Hydrogen; Hydrogen sigue en `agy models`)** |
 | S-66 | 2026-12-05 | T1.17 | ✅ | `T1.17` redefinida a pedido del dueño: `revisor-codigo` → Hydrogen (rol Gemini `codigo`, `roles/codigo.md`; sin agente de Claude) y **`aprobador` se queda en Opus**. Había empezado el aprobador Gemini (script que corre los tests y sella el juicio) y lo deshice entero antes de commitear. Tests de `fabrica` migrados a `gemini codigo`; `instalar.test.js` al día | **Dueño: medir Hydrogen como revisor de código con defectos sembrados (cuesta cuota de `agy`); o nueva tarea** |
+| S-67 | 2026-12-09 | Fase 8 | 🟡 | Dueño responde las 4 preguntas de `docs/propuesta-carril-excel.md`: sin datos de terceros, opción B, nada fuera del libro, libro sintético del spike. Registrado `D29` en `memoria.md §3`; Fase 8 abierta (`T8.1`-`T8.6`, ⬜) y fase activa en `manager.md`. Sin código del carril aún | **Dueño: confirmar que empiece `T8.1` (constitución) y `T8.2` (escritura en lista blanca)** |
 
 ## 7. Cómo se mantiene vivo
 Al cerrar tarea: ✅ + fila en §6. Al cerrar fase: recalcular §2 y §5, colapsar

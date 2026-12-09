@@ -1,8 +1,8 @@
 # Propuesta: carril Excel (ejecutar proyectos desde un libro de Excel)
 
-> Estado: **propuesta, sin decidir**. Rama `explorar/proyectos-excel`. Las decisiones
-> marcadas con `Q` son del dueño (`agente.md` §3). No se construye nada del carril
-> hasta que se decidan.
+> Estado: **decidida** (`memoria.md D29`, S-67). Respuestas del dueño: Q1 el carril no maneja datos
+> de terceros (es para desarrollar el producto); Q2 opción B; Q3 no actúa fuera del libro; Q4 libro
+> sintético del spike. Tareas en `planner.md` Fase 8 (`T8.1`-`T8.6`). Rama `explorar/proyectos-excel`.
 
 ## 1. Qué se pide
 

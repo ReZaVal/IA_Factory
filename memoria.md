@@ -355,6 +355,25 @@ Contraste con IA Factory 1.0. Observaciones, no decisiones.
 - **Impacto:** **provisional**: dos tareas sintéticas de defectos de manual. Hydrogen en Seguridad y Argon en
   Lógica con otra tarea no se midieron en la misma medida. Cableado en `gemini.mjs` (S-40): modelo por rol, `AGY_MODEL_<ROL>` > `AGY_MODEL` > defecto por rol. `T2.6` deja de depender de `T2.7`.
 
+### D29 — Carril Excel: ejecutar y dar seguimiento a proyectos desde un libro (opción B, alcance acotado)
+- **Decisión (S-67, 2026-12-09, dueño):** se construye un carril `excel` para ejecutar y seguir proyectos cuyo estado vive
+  en un libro de Excel. Diseño: **opción B** de `docs/propuesta-carril-excel.md` (el libro es la fuente de verdad; un
+  gatekeeper determinista, sin revisor LLM, valida estructura, errores de fórmula, cuadre de resúmenes y registra cada
+  cambio en una hoja `Bitácora`). Alcance:
+  1. **Sin datos de terceros.** El carril es para desarrollar el producto, no para operar una base de datos de personas.
+     No se procesan nombres, calificaciones ni datos personales reales de terceros; los pruebas usan el libro sintético
+     del spike (`spikes/excel-capacitacion/`).
+  2. **Solo dentro del libro.** El carril no envía recordatorios, no crea eventos y no genera PDF ni otros entregables
+     fuera del libro. Escribe únicamente en celdas de entrada en lista blanca; no toca fórmulas ni hojas de resumen.
+- **Razón:** el caso de referencia produce datos, no código, así que el pipeline de código (A) no le aporta valor, y el
+  estado en dos sitios (C) introduce sincronización. El alcance acotado evita que Gemini (D17) o permisos externos
+  (`agente.md` §4) entren en juego.
+- **Alternativas rechazadas:** opción A (libro como lista de tareas para el pipeline de código); opción C (Excel como
+  vista sincronizada con `planner.md`); manejar datos personales de terceros con revisores Gemini (D17) o locales;
+  acciones externas al libro (permisos y confirmaciones adicionales, fuera de alcance).
+- **Impacto:** nueva fase en `planner.md` (Fase 8) con tareas `T8.X`; constitución `constitucion-excel.md` registrada en
+  el mapa de documentos cuando exista; `instalar.sh --carril excel` y CHANGELOG/versión al cerrar la primera entrega.
+
 ## 4. Contrato de datos / estructura
 Esquema formal: `skills/ia-factory/plantillas/revision/scripts/revision/dictamen.schema.json`
 (JSON Schema 2020-12). Resumen (`D18`):
