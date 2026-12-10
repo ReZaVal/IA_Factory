@@ -49,6 +49,17 @@ Cada rol se cambia con `FABRICA_MODEL_<ROL>` (Claude) o `AGY_MODEL_<ROL>` (Gemin
   usuario).
 - **Ninguna aprobación automática.** Si un informe es inválido se reintenta; si sigue inválido, no se guarda.
 
+## Carril Excel: proyectos que se siguen desde un libro
+
+Para proyectos cuyo estado vive en un libro de Excel en lugar de código, por ejemplo un plan anual de capacitación.
+El agente escribe solo en celdas de entrada declaradas (lista blanca), y cada escritura queda en la hoja `Bitácora`
+con quién, qué celda y los valores anterior y nuevo. Un gatekeeper determinista recalcula el libro con LibreOffice y
+revisa errores de fórmula y cuadres entre resúmenes; si no puede recalcular, rechaza. No envía contenido a ningún
+revisor externo y no actúa fuera del libro.
+
+Requisitos en el proyecto: `npm i -D exceljs` y `soffice` (LibreOffice) en el PATH. La plantilla del libro sintético
+de 12 personas se genera con `node scripts/excel/plantilla.mjs plan.xlsx`.
+
 ## Instalar
 
 **1. Plugin de Claude Code** (trae el skill `ia-factory`, que adapta las plantillas a tu proyecto). En Claude Code:
@@ -65,6 +76,7 @@ Cada rol se cambia con `FABRICA_MODEL_<ROL>` (Claude) o `AGY_MODEL_<ROL>` (Gemin
 ./instalar.sh /ruta/al/proyecto --carril software  # + pipeline de revisión (software)
 ./instalar.sh /ruta/al/proyecto --carril ml        # + carril de machine learning
 ./instalar.sh /ruta/al/proyecto --carril investigacion --c14 "<regla propia del dominio>"
+./instalar.sh /ruta/al/proyecto --carril excel     # seguimiento desde un libro de Excel (sin revisores con agentes)
 ```
 
 `instalar.sh` no sobrescribe nada que ya exista.
@@ -72,7 +84,7 @@ Cada rol se cambia con `FABRICA_MODEL_<ROL>` (Claude) o `AGY_MODEL_<ROL>` (Gemin
 **3. Adaptar.** Abre el proyecto con tu agente y pide: *"instala IA Factory"*. El agente entrevista lo justo (objetivo,
 fases, ritmo, datos sensibles), llena las plantillas y registra las decisiones en `memoria.md`.
 
-**4. Revisores Gemini** (solo con `--carril`): inicia sesión una vez en Antigravity CLI (`agy`), sin API key. Luego
+**4. Revisores Gemini** (con `--carril software`, `ml` o `investigacion`; el carril `excel` no los usa): inicia sesión una vez en Antigravity CLI (`agy`), sin API key. Luego
 llena `scripts/revision/roles/_contexto.md` y `constitucion-<carril>.md` (las reglas duras que reciben los revisores)
 y los huecos `<...>` de los roles.
 
@@ -89,7 +101,7 @@ node scripts/fabrica/fabrica.mjs T1.1                   # orquesta planificar, c
 
 ## Estado
 
-- Versión 1.3.0. Suite de pruebas: 690 tests (`npm test`).
+- Versión 1.3.0. Suite de pruebas: 722 tests (`npm test`).
 - Probado en repos de prueba con corridas reales de los revisores Gemini por `agy`.
 - Todavía sin datos públicos de benchmark. Las mediciones internas de revisores (con defectos sembrados) están en el
   historial del proyecto, no en esta versión.
