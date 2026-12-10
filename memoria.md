@@ -374,6 +374,16 @@ Contraste con IA Factory 1.0. Observaciones, no decisiones.
 - **Impacto:** nueva fase en `planner.md` (Fase 8) con tareas `T8.X`; constitución `constitucion-excel.md` registrada en
   el mapa de documentos cuando exista; `instalar.sh --carril excel` y CHANGELOG/versión al cerrar la primera entrega.
 
+### D30 — Motor de cálculo del carril excel: LibreOffice headless
+- **Decisión (S-70, 2026-12-09, dueño):** el gatekeeper recalcula el libro con `soffice --headless` sobre una copia
+  temporal. Si no se puede recalcular, el dictamen es RECHAZADO (falla cerrado).
+- **Razón:** es libre y es el mismo motor que usa el skill de xlsx; da resultados fieles a Excel.
+- **Alternativas rechazadas:** HyperFormula (software propietario, exige clave de licencia); la librería `formulas` de
+  Python (añade Python como dependencia y su licencia no se revisó); un evaluador propio en Node (el cuadre quedaría
+  validado por código propio).
+- **Impacto:** requiere `soffice` en el PATH de la máquina donde corra el carril (`FABRICA_SOFFICE` cambia el binario).
+  Los tests que lo necesitan se saltan si no está.
+
 ## 4. Contrato de datos / estructura
 Esquema formal: `skills/ia-factory/plantillas/revision/scripts/revision/dictamen.schema.json`
 (JSON Schema 2020-12). Resumen (`D18`):

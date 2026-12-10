@@ -20,8 +20,8 @@ Regla de oro: decisión que cambia → `memoria.md` primero, luego producto y
 plan. Error detectado → `learn.md` antes de corregirlo.
 
 ## Contexto activo
-- **En qué estoy (S-67, 2026-12-09):** fase activa **Fase 8 — carril Excel** (`D29`, tareas `T8.1`-`T8.6` ⬜), en la
-  rama `explorar/proyectos-excel` (aún sin subir). Las fases 1-4 y `T1.16`-`T1.17` están ✅; la Fase 7 sigue postergada.
+- **En qué estoy (S-71, 2026-12-09):** **Fase 8 — carril Excel cerrada** (`D29`, `T8.1`-`T8.6` ✅), en la rama
+  `explorar/proyectos-excel` (aún sin subir a `origin`). Las fases 1-4 y `T1.16`-`T1.17` están ✅; la Fase 7 sigue postergada.
   El historial sesión a sesión está en `planner.md §6`; las decisiones (`D1`-`D29`), en `memoria.md §3`.
 - **Revisores (`D20`, provisional):** Neon en Seguridad (`D24`), Hydrogen en Lógica,
   cableado por rol (S-40) y verificado con llamadas reales a `agy` (S-41).

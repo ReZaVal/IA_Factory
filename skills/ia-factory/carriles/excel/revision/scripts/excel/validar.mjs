@@ -17,6 +17,8 @@ function valorDe(celda) {
   let v = celda.value;
   if (v !== null && typeof v === 'object' && 'result' in v) v = v.result;
   if (v !== null && typeof v === 'object' && 'error' in v) return v.error;
+  // LibreOffice no guarda caché para algunos resultados 0 (p. ej. SUM vacío): sin resultado = vacío.
+  if (v !== null && typeof v === 'object' && 'formula' in v) return null;
   return v;
 }
 
@@ -73,8 +75,10 @@ function celdaReferida(calculado, ref) {
 }
 
 function sonIguales(x, y) {
-  if (typeof x === 'number' && typeof y === 'number') return Math.abs(x - y) <= 1e-9;
-  return x === y;
+  const nx = x ?? 0;
+  const ny = y ?? 0;
+  if (typeof nx === 'number' && typeof ny === 'number') return Math.abs(nx - ny) <= 1e-9;
+  return nx === ny;
 }
 
 function revisarCuadres(calculado, cuadres, hallazgos) {

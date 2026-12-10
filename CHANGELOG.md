@@ -2,6 +2,11 @@
 
 ## 1.3.0 — en desarrollo
 - Primera versión publicada: 1.2.0 (tag `v1.2.0`). Lo de abajo es lo nuevo desde entonces.
+- **Carril excel (nuevo, `D29`):** ejecutar y dar seguimiento a proyectos desde un libro de Excel. `instalar.sh --carril excel`
+  instala la constitución (`E1`-`E8`), la escritura en lista blanca con bitácora obligatoria (`escribir.mjs`), el gatekeeper
+  determinista que recalcula con LibreOffice y revisa errores de fórmula y cuadres (`validar.mjs`, `recalcular.mjs`), la
+  plantilla del libro sintético de 12 personas (`plantilla.mjs`) y `entradas.json`/`esquema.json`. Requiere `npm i -D exceljs`
+  y `soffice` en el PATH. Sin revisores con agentes en este carril.
 - **Huella del código revisado (mejora de la revisión de competidores, the-lab):** cada informe lleva `base_sha` y `arbol`
   (hash del contenido del diff, `scripts/revision/huella.mjs`). El gatekeeper recalcula la huella y rechaza un informe si el
   código cambió después de revisar, o si el informe no trae huella. **Actualiza los proyectos ya instalados:** copia

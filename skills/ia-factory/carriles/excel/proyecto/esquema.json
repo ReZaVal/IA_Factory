@@ -1,0 +1,14 @@
+{
+  "hojas": {
+    "Personas": {"encabezados": {"A4": "ID", "B4": "Nombre"}},
+    "Capacitaciones": {"encabezados": {"A4": "ID", "B4": "Nombre"}},
+    "Registro": {"encabezados": {"A4": "ID persona", "E4": "Estado"}},
+    "Por capacitación": {"encabezados": {"A4": "ID"}},
+    "Por persona": {"encabezados": {"A4": "ID"}}
+  },
+  "formulas": {"Por capacitación": ["C5"], "Por persona": ["C5"]},
+  "cuadres": [
+    {"descripcion": "asignadas por capacitación = por persona", "a": "Por capacitación!C11", "b": "Por persona!C17"},
+    {"descripcion": "completadas por capacitación = por persona", "a": "Por capacitación!E11", "b": "Por persona!E17"}
+  ]
+}
