@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # IA Factory — copia las plantillas del harness a un proyecto. Nunca sobrescribe:
 # si un archivo ya existe, lo deja y lo reporta.
-# Uso: ./instalar.sh <ruta-del-proyecto> [--carril <software|ml|investigacion>] [--con-revision]
+# Uso: ./instalar.sh <ruta-del-proyecto> [--carril <software|ml|investigacion|excel>] [--con-revision]
 #   --carril <c>    módulo de revisión + lo propio del carril (roles, herramientas,
 #                   constitucion-<c>.md); carriles en skills/ia-factory/carriles/
 #   --c14 <texto>   (investigacion) regla propia del dominio; obligatoria, o se pregunta en terminal
 #   --con-revision  igual que --carril software (compatibilidad con 1.0)
 set -euo pipefail
 
-uso="Uso: ./instalar.sh <ruta-del-proyecto> [--carril <software|ml|investigacion>] [--con-revision] [--c14 <texto>]"
+uso="Uso: ./instalar.sh <ruta-del-proyecto> [--carril <software|ml|investigacion|excel>] [--con-revision] [--c14 <texto>]"
 destino="${1:?$uso}"
 shift
 skill="$(cd "$(dirname "$0")" && pwd)/skills/ia-factory"
@@ -81,7 +81,13 @@ copiar_arbol() { # copiar_arbol <carpeta-origen>: copia su contenido respetando 
   done < <(cd "$1" && find . -type f | sed 's#^\./##' | sort)
 }
 
-if [ -n "$carril" ]; then
+if [ "$carril" = "excel" ]; then
+  # Carril excel (T8.5): sin revisores con agentes; el gatekeeper es determinista.
+  echo "Carril excel (gatekeeper determinista, sin revisores con agentes)"
+  copiar "$skill/carriles/excel/constitucion-excel.md" "constitucion-excel.md"
+  copiar_arbol "$skill/carriles/excel/revision"
+  copiar_arbol "$skill/carriles/excel/proyecto"
+elif [ -n "$carril" ]; then
   echo "Módulo de revisión multi-agente"
   copiar "$origen/revision.md" "revision.md"
   copiar_arbol "$origen/revision"
@@ -106,6 +112,7 @@ echo
 echo "Listo: $copiados copiados, $omitidos ya existían."
 echo "Siguiente paso: abre el proyecto con tu agente y pídele \"instala IA Factory\""
 echo "para que adapte las plantillas (reemplazar <...>, fases, D1/D2, planner)."
-echo "Aviso: IA Factory es para proyectos personales; no envíes código de clientes ni datos confidenciales a los revisores Gemini (agy)."
-[ -n "$carril" ] && echo "Revisión: llena scripts/revision/roles/_contexto.md, constitucion-$carril.md y los <...> de los roles, e inicia sesión en agy (Antigravity CLI; ver revision.md ## 6)."
+if [ "$carril" = "excel" ]; then echo "Aviso: IA Factory es para proyectos personales; el carril excel no envía datos a ningún revisor."; else echo "Aviso: IA Factory es para proyectos personales; no envíes código de clientes ni datos confidenciales a los revisores Gemini (agy)."; fi
+[ "$carril" = "excel" ] || { [ -z "$carril" ] || echo "Revisión: llena scripts/revision/roles/_contexto.md, constitucion-$carril.md y los <...> de los roles, e inicia sesión en agy (Antigravity CLI; ver revision.md ## 6)."; }
+[ "$carril" != "excel" ] || { echo "Excel: instala la dependencia del gatekeeper con 'npm i -D exceljs' y necesitas LibreOffice (soffice) en el PATH para recalcular."; echo "Plantilla: node scripts/excel/plantilla.mjs plan.xlsx (libro sintético de 12 personas); edita entradas.json y esquema.json para tu libro."; }
 exit 0
